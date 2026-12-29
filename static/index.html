@@ -27,7 +27,7 @@
   --or:#FF5500;--or2:#FF6D1A;--or-dim:rgba(255,85,0,.1);
   --tx:#FFFFFF;--tx2:#9E9E9E;--tx3:#9E9E9E;
   --gn:#1FD655;--rd:#FF4040;--bl:#4B8EF5;--yw:#FFB800;
-  --nav:232px;--r:18px;--rs:11px;
+  --nav:clamp(184px,11vw,212px);--r:18px;--rs:11px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -466,9 +466,41 @@ button:enabled:active,.nav-tab:active{opacity:.8}
 .team-side,.upload-card,.chart-box,.settings-box,.metric-box,.player-panel-h>div{min-width:0;overflow-wrap:anywhere}
 body.shared-mode .upload-card,body.shared-mode #shareTtlSelect{display:none}
 .shared-error:not([hidden]){grid-area:upload;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:20px;border:1px solid var(--br);border-radius:var(--r);background:var(--sf)}
-.table-card{overflow:auto;scrollbar-color:var(--tx2) var(--sf)}
-.table-card::-webkit-scrollbar{height:10px}
-.table-card::-webkit-scrollbar-thumb{background:var(--tx2)}
+.table-area{container-type:inline-size}
+.table-card{overflow:auto}
+.table-card :is(th,td){padding:11px clamp(4px,calc(1cqw - 7px),10px);text-align:center;letter-spacing:normal}
+.table-card :is([data-sort=nickname],[data-key=nickname],[data-sort=main_tank],[data-key=main_tank]){text-align:left}
+.table-card :is(th,td):first-child{padding-left:14px}
+.table-card :is(th,td):last-child{padding-right:14px}
+.table-card .td-rank{width:auto;min-width:16px}
+.table-card .type-n{min-width:18px}
+.table-card .player-cell{gap:7px}
+.table-card .pname,.table-card .tank-tag{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.table-card .pname{width:clamp(126px,10cqw,170px);text-align:left}
+.table-card .tank-tag{max-width:clamp(92px,7cqw,140px)}
+.table-card .acc-cell{display:inline-flex;flex-direction:column-reverse;gap:5px}
+.table-card .acc-bg{width:100%;min-width:42px}
+.table-card td{font-variant-numeric:tabular-nums}
+.table-card .compact-heading,.table-sort{display:none}
+.table-card.compact .avatar,.table-card.compact .full-heading{display:none}
+.table-card.compact .compact-heading{display:inline}
+.table-card.compact th{text-transform:none}
+.table-card.compact :is(th,td){padding-inline:4px}
+.stacked .table-sort{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--sf2)}
+.table-sort select,.table-sort button{min-width:0;min-height:44px;background:var(--sf);color:var(--tx);border:1px solid var(--br2);border-radius:12px;padding:0 12px;font:inherit;cursor:pointer}
+.table-sort select{flex:1}
+.stacked :is(table,tbody){display:block}
+.stacked thead{display:none}
+.stacked .player-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));gap:14px 8px;padding:16px;align-items:start}
+body.analyze-mode .stacked td{padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.stacked td::before{content:attr(data-label);display:block;font-size:11px;color:var(--tx3);margin-bottom:4px}
+.stacked td[data-key=nickname]{grid-column:span 2}
+@container (max-width:400px){
+  .stacked .player-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.stacked .pname,.stacked .tank-tag{width:auto;max-width:100%}
+.stacked .td-rank,.stacked .type-n{text-align:left}
+.stacked .acc-cell{align-items:flex-start}
 th:focus-visible{outline-offset:-3px}
 th[aria-sort="ascending"]::after{content:" ↑"}
 th[aria-sort="descending"]::after{content:" ↓"}
@@ -2352,6 +2384,35 @@ function topTankType(players){
 }
 
 // â”€â”€ Detail table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Measure the actual columns after localization, sorting and font changes.
+function fitTeamTable(card) {
+  if (!card.clientWidth) return;
+  const table = card.querySelector('table');
+  card.classList.remove('stacked','compact');
+  if (table.scrollWidth > card.clientWidth) card.classList.add('compact');
+  card.classList.toggle('stacked', table.scrollWidth > card.clientWidth);
+}
+const tableWidths = new WeakMap();
+const teamResize = new ResizeObserver(entries => {
+  for (const {target,contentRect} of entries) {
+    if (tableWidths.get(target) === contentRect.width) continue;
+    tableWidths.set(target,contentRect.width);
+    fitTeamTable(target);
+  }
+});
+document.querySelectorAll('.table-card').forEach(card=>teamResize.observe(card));
+document.fonts.ready.then(()=>document.querySelectorAll('.table-card').forEach(fitTeamTable));
+
+function teamHeading(c) {
+  if (c.k==='BPR') return metricHelp(columnLabel(c));
+  const label = columnLabel(c);
+  const short = {main_tank:['Tank','Char','Танк'],battles:['Games','Bats.','Бои'],
+    blocked:['Block','Bloqué','Блок'],assist:['Assist','Assist.','Помощь'],
+    Firepower:['Firepower','Puiss.','Огн. мощь'],Supremacy:['Suprem.','Suprém.','Превосх.'],
+    account_id:['ID','ID','ID']}[c.k]?.[['en','fr','ru'].indexOf(currentLang)];
+  return short ? `<span class="full-heading">${label}</span><span class="compact-heading" title="${escAttr(label)}">${short}</span>` : label;
+}
+
 function renderTable(team) {
   const data    = team==='our' ? ourData : enemyData;
   const cols    = team==='our' ? COLS_OUR : COLS_ENEMY;
@@ -2362,6 +2423,25 @@ function renderTable(team) {
   const tbEl    = document.getElementById(team==='our'?'tbOur':'tbEnemy');
   const emEl    = document.getElementById(team==='our'?'emptyOur':'emptyEnemy');
   const cntEl   = document.getElementById(team==='our'?'cntOur':'cntEnemy');
+  const card = thEl.closest('.table-card');
+  let sortBar = card.querySelector('.table-sort');
+  if (!sortBar) {
+    sortBar = document.createElement('div');
+    sortBar.className = 'table-sort';
+    sortBar.innerHTML = '<select></select><button type="button"></button>';
+    card.prepend(sortBar);
+    sortBar.firstElementChild.onchange = e=>doSort(team,e.target.value);
+    sortBar.lastElementChild.onclick = ()=>doSort(team,sortState[team].k);
+  }
+  const [sortLabel,direction] = {
+    en:['Sort by','Reverse sort order'],fr:['Trier par','Inverser le tri'],ru:['Сортировка','Изменить порядок']
+  }[currentLang];
+  const [picker,reverse] = sortBar.children;
+  picker.setAttribute('aria-label',sortLabel);
+  picker.innerHTML = cols.filter(c=>c.vis || c.k===ss.k).map(c=>`<option value="${c.k}">${sortLabel} · ${columnLabel(c)}</option>`).join('');
+  picker.value = ss.k;
+  reverse.setAttribute('aria-label',direction);
+  reverse.textContent = ss.a ? '↑' : '↓';
 
   // rank by BPR+ADR always
   const ranked = bprAdrSort([...data]);
@@ -2370,6 +2450,7 @@ function renderTable(team) {
 
   let rows = data.filter(p => !q || String(p.nickname || '').toLowerCase().includes(q));
   rows.sort((a,b) => {
+    if (ss.k==='_rank') return (ss.a?1:-1)*(rankMap[a.account_id]-rankMap[b.account_id]);
     let av = a[ss.k]??0, bv = b[ss.k]??0;
     if(typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase();}
     if (av === bv) return 0;
@@ -2380,13 +2461,14 @@ function renderTable(team) {
     <th scope="col" tabindex="0" data-sort="${c.k}" aria-sort="${ss.k===c.k ? (ss.a?'ascending':'descending') : 'none'}"
         class="${ss.k===c.k?'sorted':''}" onclick="doSort('${team}','${c.k}')"
         onkeydown="if(event.target===this && (event.key==='Enter'||event.key===' ')){event.preventDefault();this.click()}">
-      ${c.k === 'BPR' ? metricHelp(columnLabel(c)) : columnLabel(c)}
+      ${teamHeading(c)}
     </th>`).join('')}</tr>`;
 
   if (!rows.length) {
     tbEl.innerHTML = '';
     emEl.style.display = 'block';
     cntEl.textContent = tf('table.players', {count:0});
+    fitTeamTable(card);
     return;
   }
   emEl.style.display = 'none';
@@ -2395,6 +2477,7 @@ function renderTable(team) {
     const playerId = escAttr(p.account_id || p.nickname);
     return `<tr class="player-row" role="button" tabindex="0" data-player-id="${playerId}" onclick="openPlayerModal(this.dataset.playerId)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlayerModal(this.dataset.playerId)}">${vc.map(c=>`<td data-label="${escAttr(columnLabel(c))}" data-key="${escAttr(c.k)}">${cell(c,p,rankMap[p.account_id])}</td>`).join('')}</tr>`;
   }).join('');
+  fitTeamTable(card);
 }
 
 function doSort(team, k) {
@@ -2417,10 +2500,8 @@ function cell(c, p, rank) {
     }
     case 'bpr': return bprBadge(v);
     case 'tank': return `<span class="tank-tag" title="${escAttr(v)}">${esc(v)}</span>`;
-    case 'ht': return `<span class="type-n c-ht${!v?' c-zero':''}">${v}</span>`;
-    case 'mt': return `<span class="type-n c-mt${!v?' c-zero':''}">${v}</span>`;
-    case 'lt': return `<span class="type-n c-lt${!v?' c-zero':''}">${v}</span>`;
-    case 'td': return `<span class="type-n c-td${!v?' c-zero':''}">${v}</span>`;
+    case 'ht': case 'mt': case 'lt': case 'td':
+      return `<span class="type-n c-${c.fmt}${!v?' c-zero':''}">${v??'–'}</span>`;
     case 'acc': {
       const pct = Math.min(100,v||0);
       return `<div class="acc-cell"><div class="acc-bg"><div class="acc-fill" style="width:${pct}%"></div></div><span class="acc-v">${v}%</span></div>`;
