@@ -2,6 +2,7 @@ const translate = require('./locale');
 // Single polling bot. A stable topic allows recovery after a restart before acknowledgement.
 const MEMBER = 1;
 const ROLE = 0;
+const ACTIVE_SCRIM_CATEGORY_ID = '1587611354267918377';
 
 function permissions(guildId, botId, members, final) {
   return [
@@ -17,14 +18,17 @@ function permissions(guildId, botId, members, final) {
 
 async function syncRoom(client, env, siteUrl, p, eventId) {
   const t = translate(env.BOT_LANG);
-  const parent = await client.channels.fetch(env.CW_REQUESTS_CHANNEL_ID);
-  const guild = parent.guild;
+  const requests = await client.channels.fetch(env.CW_REQUESTS_CHANNEL_ID);
+  const guild = requests.guild;
   if (!guild || (p.serverId && p.serverId !== guild.id)) throw new Error('Training server mismatch');
   const topic = 'BlitzScrim training ' + p.requestId;
   const channels = await guild.channels.fetch();
   let room = p.roomId ? channels.get(p.roomId) : channels.find(ch => ch?.topic === topic && ch.type === 0);
   if (room && (room.topic !== topic || room.type !== 0)) throw new Error('Training channel marker changed');
   if (!room && p.final && !p.awaitingResult) return {};
+  if (!room && channels.get(ACTIVE_SCRIM_CATEGORY_ID)?.type !== 4) {
+    throw new Error('ACTIVE SCRIM category unavailable on the training server');
+  }
   const members = [];
   const missing = [];
   for (const id of new Set(p.members)) {
@@ -40,7 +44,7 @@ async function syncRoom(client, env, siteUrl, p, eventId) {
   const created = !room;
   if (created) {
     room = await guild.channels.create({
-      type: 0, parent: parent.parentId, topic,
+      type: 0, parent: ACTIVE_SCRIM_CATEGORY_ID, topic,
       name: ('cw-' + p.home + '-vs-' + p.away + '-' + p.requestId.slice(-6)).toLowerCase().replaceAll('.', '-'),
       permissionOverwrites: overwrites,
     });
