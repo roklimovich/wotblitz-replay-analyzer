@@ -57,7 +57,12 @@ main nav a{padding:9px 16px;border:0;border-radius:22px;font-size:14px}
 main nav a[aria-current]{background:#313131}
 main nav a:hover{background:#282828;text-decoration:none}
 @media(max-width:480px){main nav{width:100%;justify-content:space-between;gap:0}main nav a{padding:10px 4px;font-size:12px}}
-.cw-heading{flex-wrap:wrap}
+.cw-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.cw-title h1{margin:0;overflow-wrap:anywhere}
+.cw-discord{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid #474747;border-radius:999px;background:#171717;color:#eee;font-size:14px;transition:background .18s,border-color .18s}
+.cw-discord svg{color:#ff864e}
+.cw-discord:hover,.cw-discord:focus-visible{background:#29231f;border-color:#ff864e;text-decoration:none}
+@media(max-width:540px){.cw-discord{font-size:13px;padding:0 12px}.cw-title{margin-bottom:12px}}
 main nav{max-width:100%;border-radius:18px}
 main nav a[hidden]{display:none}
 input,select,textarea,label,form,.line>div{min-width:0;max-width:100%}
@@ -282,7 +287,13 @@ form[data-task=save] input{border-radius:12px;min-height:46px}
 
 <main class="cw-layout">
 <div class="cw-heading">
+<div class="cw-title">
 <h1>Clan Wars</h1>
+<a class="cw-discord" href="https://discord.gg/ASVKcHNPgZ" target="_blank" rel="noopener noreferrer">
+  <span data-fr="Rejoindre le Discord" data-ru="Перейти в Discord">Join Discord</span>
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5l9-9m-8 0h8v8"/></svg>
+</a>
+</div>
 <nav aria-label="Clan Wars">
 <a href="/clan-wars/training">Find training</a>
 <a href="/clan-wars/teams">Teams</a>
