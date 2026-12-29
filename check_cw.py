@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 from dotenv import dotenv_values
 
+from cw_db import connect, connection_issue
 from wg_regions import REGIONS, endpoint
 
 ROOT = Path(__file__).resolve().parent
@@ -29,25 +30,6 @@ def config():
     check(web.get("CW_ADMIN_IDS") and web.get("CW_DISCORD_CLIENT_SECRET"), "Missing admin or OAuth setting")
 
 
-def connection_issue(error):
-    # libpq messages may contain credentials, hostnames or account identifiers.
-    message = str(error).lower()
-    for patterns, hint in [
-        (("password authentication failed", "invalid password"), "AUTH: check database password and URI encoding"),
-        (("tenant or user not found", "role does not exist"), "USER: check pooler username and project"),
-        (("does not exist",), "DATABASE: check database name or role"),
-        (("resolve", "translate host", "getaddrinfo"), "DNS: database host not resolved"),
-        (("timeout", "timed out"), "TIMEOUT: check network, database status and IP restrictions"),
-        (("refused",), "REFUSED: check database status and port"),
-        (("unreachable", "10051", "10065"), "NETWORK: no route to database"),
-        (("certificate", "ssl", "tls"), "TLS: check SSL settings and certificate"),
-        (("too many clients", "max client"), "LIMIT: database connection limit reached"),
-    ]:
-        if any(pattern in message for pattern in patterns):
-            return hint
-    return "Connection failed (details hidden)"
-
-
 def postgres():
     import psycopg
     dsn = web.get("CW_DATABASE_URL")
@@ -67,8 +49,8 @@ def postgres():
         raise AssertionError("DNS: database host not resolved." + hint) from None
     ipv6_only = all(addr[0] == socket.AF_INET6 for addr in addresses)
     try:
-        connection = psycopg.connect(dsn, connect_timeout=6, sslmode=params.get("sslmode")
-                                     if params.get("sslmode") in ("verify-ca", "verify-full") else "require")
+        connection = connect(dsn,sslmode=params.get("sslmode")
+                             if params.get("sslmode") in ("verify-ca", "verify-full") else "require")
     except psycopg.OperationalError as error:
         issue = connection_issue(error)
         if ipv6_only and issue.startswith(("NETWORK", "TIMEOUT", "Connection failed")):
@@ -94,7 +76,9 @@ def verify_schema(conn):
                 AND has_table_privilege(r.oid,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
           )
     """, (tables,)).fetchone()[0]
-    check(secured == len(tables),
+    trial = conn.execute("""SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('cw_members')
+                         AND attname='trial' AND NOT attisdropped""").fetchone()
+    check(secured == len(tables) and trial,
           "Connected. Check schema and access controls: python -m flask --app app1 cw init")
 
 
@@ -106,7 +90,7 @@ def discord():
         return result.json()
     check(get("users/@me")["id"]==bot["CLIENT_ID"], "Bot and application IDs differ")
     guild = None
-    for key in ("CW_REQUESTS_CHANNEL_ID","CW_FEED_CHANNEL_ID"):
+    for key in ("CW_REQUESTS_CHANNEL_ID",):
         channel = get("channels/"+bot[key])
         check(channel["type"] in (0,5), "Expected text channel for "+key)
         check(guild in (None,channel["guild_id"]), "Channels are on different servers")

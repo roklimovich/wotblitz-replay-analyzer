@@ -11,6 +11,11 @@ def queue(sql, notify, key, change):
     notify(sql, "cw_room", requestId=key, change=change)
 
 
+def withdraw_result(sql, key):
+    sql("DELETE FROM cw_events WHERE event='cw_training_result' AND payload->>'matchId'=%s", (key,))
+    sql("UPDATE cw_events SET retry_after=0 WHERE event='cw_result_delete' AND payload->>'matchId'=%s", (key,))
+
+
 def finish(sql, notify):
     for row in sql("""UPDATE cw_requests SET room_final=true
                       WHERE opponent IS NOT NULL AND NOT room_final AND (closed OR ends+7200<=%s)
@@ -28,6 +33,9 @@ def participants(sql, row):
 def payload(sql, entry):
     p = entry["payload"]
     r = sql("SELECT * FROM cw_requests WHERE id=%s", (p["requestId"],)).fetchone()
+    if not r["room_id"] and r["closed"]:
+        p["awaitingResult"] = bool(sql("""SELECT 1 FROM cw_events WHERE event='cw_training_result'
+            AND payload->>'requestId'=%s AND (payload->>'expiresAt')::bigint>%s""",(r["id"],g.now)).fetchone())
     p.update(roomId=r["room_id"],serverId=r["server_id"],members=participants(sql,r),
              home=r["tag"],away=r["opponent"],start=r["starts"],end=r["ends"],
              final=r["room_final"] or r["closed"],proposal=r["proposal"])

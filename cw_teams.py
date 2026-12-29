@@ -5,13 +5,17 @@ import secrets
 from urllib.parse import urlencode
 
 import requests
-from flask import g, redirect, request
+from flask import current_app, g, redirect, request
+from itsdangerous import BadData
 from werkzeug.exceptions import abort
 
 from cw_rules import tag
 
 import cw_rooms as rooms
 from wg_regions import REGIONS, endpoint
+
+LOCAL_ORIGIN = "http://127.0.0.1:5000"
+LOCAL_CALLBACK = LOCAL_ORIGIN + "/api/clan-wars/discord/callback"
 
 
 def admin():
@@ -23,8 +27,22 @@ def require_admin():
         abort(403, "Administrator access required.")
 
 
+def local_oauth_request():
+    # Flask CLI, IDE and app1.py launchers must agree on both OAuth legs.
+    # Only select a fixed local URI for a direct loopback request.
+    return (
+        request.remote_addr in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+        and request.host_url.rstrip("/") in (LOCAL_ORIGIN, "http://localhost:5000")
+        and not any(h in request.headers for h in
+                    ("Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "X-Real-IP"))
+    )
+
+
 def oauth_settings():
-    return {k: os.getenv("CW_DISCORD_" + k.upper(), "") for k in ("client_id", "client_secret", "redirect_uri")}
+    config = {k: os.getenv("CW_DISCORD_" + k.upper(), "") for k in ("client_id", "client_secret", "redirect_uri")}
+    if local_oauth_request():
+        config["redirect_uri"] = LOCAL_CALLBACK
+    return config
 
 
 def discord_login(callback, issue_code):
@@ -34,9 +52,15 @@ def discord_login(callback, issue_code):
     uri = config["redirect_uri"]
     if not callback:
         state = secrets.token_urlsafe(32)
-        response = redirect("https://discord.com/oauth2/authorize?" + urlencode(dict(
-            client_id=config["client_id"], redirect_uri=uri, scope="identify", response_type="code", state=state)))
-        response.set_cookie("cw_state", g.signer.dumps({"state": state}), max_age=300, httponly=True,
+        params = dict(client_id=config["client_id"], redirect_uri=uri, scope="identify",
+                      response_type="code", state=state)
+        if local_oauth_request():
+            if request.host_url.rstrip("/") != LOCAL_ORIGIN:
+                return redirect(LOCAL_ORIGIN + "/api/clan-wars/discord/local")
+            params["prompt"] = "consent"
+            print("Discord sign-in: redirect_uri=" + uri, flush=True)
+        response = redirect("https://discord.com/oauth2/authorize?" + urlencode(params))
+        response.set_cookie("cw_state", g.signer.dumps({"state": state, "uri": uri}), max_age=300, httponly=True,
                             samesite="Lax", secure=uri.startswith("https:"), path="/api/clan-wars/discord")
         return response
     from itsdangerous import BadData
@@ -44,7 +68,8 @@ def discord_login(callback, issue_code):
         stored = g.signer.loads(request.cookies.get("cw_state", ""), max_age=300)
     except BadData:
         abort(400, "Expired login. Please start again.")
-    if not isinstance(stored, dict) or stored.get("state") != request.args.get("state") or not request.args.get("code"):
+    if (not isinstance(stored, dict) or stored.get("uri") != uri
+            or stored.get("state") != request.args.get("state") or not request.args.get("code")):
         abort(400, "Invalid Discord login.")
     try:
         token = requests.post("https://discord.com/api/oauth2/token", timeout=8,
@@ -53,12 +78,13 @@ def discord_login(callback, issue_code):
         profile = requests.get("https://discord.com/api/users/@me", timeout=8,
                                headers={"Authorization": "Bearer " + token.json()["access_token"]})
         profile.raise_for_status()
-        uid = profile.json()["id"]
+        identity = profile.json()
+        uid = identity["id"]
     except (requests.RequestException, ValueError, KeyError, TypeError):
         abort(502, "Discord sign-in failed. Please retry.")
     if not isinstance(uid,str) or not re.fullmatch(r"[0-9]{15,20}", uid):
         abort(502)
-    response = redirect("/clan-wars/my#code=" + issue_code(uid))
+    response = redirect("/clan-wars/my#code=" + issue_code(uid, identity.get("username")))
     response.delete_cookie("cw_state", path="/api/clan-wars/discord")
     return response
 
@@ -100,30 +126,114 @@ def lookup():
         abort(502, "Wargaming lookup failed.")
 
 
+def player_names():
+    server = region()
+    ids = g.body.get("accounts")
+    if not isinstance(ids, list) or not 1 <= len(ids) <= 50:
+        abort(400, "Provide up to 50 game IDs.")
+    ids = {str(number(i)) for i in ids}
+    key = os.getenv("WG_APP_ID", "")
+    if not key or key.startswith("your "):
+        abort(503, "Wargaming lookup unavailable.")
+    try:
+        response = requests.get(endpoint(server, "account/info"), timeout=6, params=dict(
+            application_id=key, account_id=",".join(sorted(ids)), fields="account_id,nickname"))
+        response.raise_for_status()
+        data = response.json()["data"]
+        return dict(names={i: p["nickname"] for i,p in data.items()
+                           if i in ids and p and str(p["account_id"]) == i and isinstance(p["nickname"], str)})
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        abort(502, "Wargaming lookup failed.")
+
+
+def wg_api(server):
+    return f"https://api.worldoftanks.{REGIONS[server]}/wot/auth/"
+
+
+def wg_start():
+    from urllib.parse import urlsplit
+    key = os.getenv("WG_APP_ID", "")
+    if not key or key.startswith("your "):
+        abort(503, "Wargaming sign-in unavailable. Try again later.")
+    server = region()
+    origin = urlsplit(os.getenv("CW_PUBLIC_ORIGIN") or oauth_settings()["redirect_uri"])
+    if local_oauth_request():
+        base = request.host_url.rstrip("/")
+    elif origin.scheme == "https" and origin.netloc:
+        base = "https://" + origin.netloc
+    else:
+        abort(503, "Set CW_PUBLIC_ORIGIN to your HTTPS site URL.")
+    nonce = secrets.token_urlsafe(24)
+    challenge = g.signer.dumps(dict(user=g.uid, server=server, nonce=nonce))
+    params = dict(application_id=key, expires_at=600, redirect_uri=base + "/clan-wars/wg/" + nonce)
+    return dict(url=wg_api(server) + "login/?" + urlencode(params), challenge=challenge, nonce=nonce)
+
+
+def wg_verify():
+    try:
+        challenge = g.signer.loads(text("challenge", 1024), max_age=600)
+    except BadData:
+        abort(400, "Expired verification. Sign in with Wargaming again.")
+    if (not isinstance(challenge, dict) or challenge.get("user") != g.uid
+            or challenge.get("nonce") != text("nonce", 64)):
+        abort(403, "Verification session changed.")
+    server = challenge["server"]
+    key = os.getenv("WG_APP_ID", "")
+    token = text("token", 1024)
+    try:
+        # Trust the account returned by WG for this token, never the browser's account_id.
+        res = requests.post(wg_api(server) + "prolongate/", timeout=8, data=dict(
+            application_id=key, access_token=token, expires_at=300))
+        res.raise_for_status()
+        result = res.json()
+        if result["status"] != "ok":
+            abort(403, "Wargaming could not verify this login. Try again.")
+        account = number(result["data"]["account_id"])
+        token = result["data"]["access_token"]
+        res = requests.get(endpoint(server, "account/info"), timeout=8, params=dict(
+            application_id=key, account_id=account, fields="account_id,nickname"))
+        res.raise_for_status()
+        player = res.json()["data"][str(account)]
+        if not player or player["account_id"] != account:
+            abort(409, "No Blitz account found on this server.")
+        return server, account, player["nickname"]
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        abort(502, "Wargaming verification unavailable. Try again later.")
+    finally:
+        try:
+            requests.post(wg_api(server) + "logout/", timeout=3,
+                          data=dict(application_id=key, access_token=token))
+        except requests.RequestException:
+            pass
+
+
 def members(sql, code):
     return [r["account"] for r in sql("SELECT account FROM cw_members WHERE squad=%s ORDER BY position", (code,))]
 
 
 def dashboard(sql):
     me = sql("SELECT * FROM cw_links WHERE uid=%s", (g.uid,)).fetchone()
-    claim = sql("SELECT * FROM cw_claims WHERE uid=%s", (g.uid,)).fetchone()
-    teams = sql("""SELECT s.*, array_agg(m.account ORDER BY position) AS accounts,
-                array_agg(m.confirmed ORDER BY position) AS confirmations
+    teams = sql("""SELECT s.*, captain_link.account AS captain_account, array_agg(m.account ORDER BY position) AS accounts,
+                array_agg(m.confirmed ORDER BY position) AS confirmations,
+                array_agg(m.account ORDER BY position) FILTER (WHERE to_jsonb(m)->>'trial' = 'true') AS trial_accounts
                 FROM cw_squads s JOIN cw_members m ON m.squad=s.code
+                JOIN cw_links captain_link ON captain_link.uid=s.captain
                 WHERE s.status='verified' OR %s OR s.captain=%s OR EXISTS (
                 SELECT 1 FROM cw_members x JOIN cw_links l ON l.account=x.account
                 WHERE x.squad=s.code AND l.uid=%s AND l.region=s.region)
-                GROUP BY s.code ORDER BY s.name,s.code""", (admin(), g.uid, g.uid)).fetchall()
+                GROUP BY s.code,captain_link.account ORDER BY s.name,s.code""", (admin(), g.uid, g.uid)).fetchall()
     for s in teams:
+        s["trial_accounts"] = s["trial_accounts"] or []
         s["mine"] = s["captain"] == g.uid
         if not admin() and not s["mine"]:
             s.pop("reason")
         if not g.uid:
             s.pop("captain")
-    result = dict(teams=teams, me=me, claim=claim, admin=admin(), oauth=all(oauth_settings().values()))
+    contacts = os.getenv("CW_ADMIN_IDS", "").replace(",", " ").split()
+    contact = next((uid for uid in contacts if re.fullmatch(r"[0-9]{15,20}",uid) and uid != g.uid), None)
+    result = dict(teams=teams, me=me, adminContact=contact if me else None, admin=admin(), oauth=all(oauth_settings().values()))
     if admin():
-        result["claims"] = sql("SELECT * FROM cw_claims ORDER BY uid").fetchall()
-        result["reviews"] = sql("""SELECT id,a,b,wins,losses,review FROM cw_matches
+        result["reviews"] = sql("""SELECT id,a,b,wins,losses,review,created+86400 AS expires_at FROM cw_matches
                              WHERE NOT rated AND NOT withdrawn ORDER BY created DESC""").fetchall()
     return result
 
@@ -136,12 +246,20 @@ def edit_team(sql, me, notify):
     code = f"{tag(text('tag', 7))}.{suffix}.{reg}"
     ids = [number(x) for x in re.split(r"[,\s]+", text("accounts", 200))]
     if not 7 <= len(ids) <= 12 or len(set(ids)) != len(ids) or me["account"] not in ids:
-        abort(400, "List 7 starters and up to 5 substitutes. Include yourself and remove duplicates.")
+        abort(400, "List 7 to 12 players. Include yourself and remove duplicates.")
+    trial_ids = g.body.get("trial_accounts", [])
+    if not isinstance(trial_ids, list) or len(trial_ids) > len(ids):
+        abort(400, "Invalid trial list.")
+    trials = {number(i) for i in trial_ids}
+    if not trials.issubset(ids):
+        abort(400, "Trial players must be on this roster.")
     name, level = text("name", 50), text("level", 30)
     old = sql("SELECT * FROM cw_squads WHERE code=%s FOR UPDATE", (code,)).fetchone()
+    if old and old["captain"] != g.uid:
+        abort(403, "This squad belongs to another captain.")
+    if me["account"] in trials:
+        abort(400, "The captain cannot be a trial player.")
     if old:
-        if old["captain"] != g.uid:
-            abort(403, "This squad belongs to another captain.")
         check_revision(old)
         if sql("""SELECT 1 FROM cw_requests WHERE NOT closed AND ends>%s
                   AND (tag=%s OR opponent=%s)""", (g.now, code, code)).fetchone():
@@ -158,7 +276,13 @@ def edit_team(sql, me, notify):
         sql("""INSERT INTO cw_squads(code,captain,name,region,level,status)
                VALUES (%s,%s,%s,%s,%s,'pending')""", (code,g.uid,name,reg,level))
     for pos, aid in enumerate(ids):
-        sql("INSERT INTO cw_members VALUES (%s,%s,%s,%s)", (code,aid,pos,aid==me["account"]))
+        sql("INSERT INTO cw_members(squad,account,position,confirmed) VALUES (%s,%s,%s,%s)",
+            (code,aid,pos,aid==me["account"]))
+    if trials:
+        if not sql("""SELECT 1 FROM pg_attribute WHERE attrelid='cw_members'::regclass
+                      AND attname='trial' AND NOT attisdropped""").fetchone():
+            abort(503, "Trial labels require a database update. Your roster has not changed.")
+        sql("UPDATE cw_members SET trial=true WHERE squad=%s AND account=ANY(%s)", (code,list(trials)))
     for player in sql("SELECT uid FROM cw_links WHERE region=%s AND account=ANY(%s) AND uid<>%s", (reg,ids,g.uid)):
         notify(sql, "cw_invite", user=player["uid"], team=code)
 
@@ -168,26 +292,48 @@ def check_revision(row):
         abort(409, "This roster changed. Refresh and review it again.")
 
 
+def bind_account(sql, uid, account, server, previous=None):
+    old = sql("SELECT * FROM cw_links WHERE uid=%s FOR UPDATE", (uid,)).fetchone()
+    if (old["account"] if old else None) != previous:
+        abort(409, "Current account changed. Refresh and review the link.")
+    if sql("SELECT 1 FROM cw_links WHERE account=%s", (account,)).fetchone():
+        abort(409, "This account is already linked.")
+    if old:
+        affected = [r["code"] for r in sql("""SELECT s.code FROM cw_squads s JOIN cw_members m ON s.code=m.squad
+            WHERE m.account=%s AND s.region=%s AND s.status IN ('verified','pending')""",
+            (previous, old["region"]))]
+        if sql("""SELECT 1 FROM cw_requests r WHERE NOT closed AND ends>%s AND
+               (tag=ANY(%s) OR opponent=ANY(%s) OR EXISTS
+                (SELECT 1 FROM cw_trials t WHERE t.request_id=r.id AND t.uid=%s))""",
+               (g.now, affected, affected, uid)).fetchone():
+            abort(409, "Close open requests and finish booked training before changing this account.")
+        if affected:
+            sql("UPDATE cw_members SET confirmed=false WHERE account=%s AND squad=ANY(%s)", (previous, affected))
+            sql("""UPDATE cw_squads SET status=CASE WHEN captain=%s THEN 'inactive' ELSE 'pending' END,
+                   revision=revision+1,reason='Account changed. Review roster.' WHERE code=ANY(%s)""", (uid, affected))
+            sql("DELETE FROM cw_interest WHERE tag=ANY(%s)", (affected,))
+        sql("DELETE FROM cw_pending WHERE uid=%s", (uid,))
+        sql("UPDATE cw_links SET region=%s, account=%s WHERE uid=%s", (server, account, uid))
+    else:
+        sql("INSERT INTO cw_links(uid,account,region) VALUES (%s,%s,%s)", (uid,account,server))
+    sql("DELETE FROM cw_claims WHERE uid=%s", (uid,))
+    current_app.logger.info("Clan Wars link actor=%s user=%s old=%s new=%s region=%s",
+                            g.uid, uid, previous, account, server)
+
+
 def manage(sql, notify):
     action = text("action", 20)
     # Serialize roster revisions, approvals and bookings against the same snapshot.
     sql("SELECT pg_advisory_xact_lock(931157)")
     me = sql("SELECT * FROM cw_links WHERE uid=%s", (g.uid,)).fetchone()
-    if action == "claim":
-        if me:
-            abort(409, "Already linked.")
-        sql("""INSERT INTO cw_claims VALUES (%s,%s,%s,%s) ON CONFLICT(uid) DO UPDATE SET
-               account=excluded.account,region=excluded.region,nickname=excluded.nickname""",
-            (g.uid,number(g.body.get("account")),region(),text("nickname",32)))
-    elif action in ("link","deny"):
+    if action in ("claim","link","deny"):
+        abort(403, "Contact an administrator on Discord to change your account.")
+    if action == "relink":
         require_admin()
-        row = sql("DELETE FROM cw_claims WHERE uid=%s AND account=%s AND region=%s RETURNING *",
-                  (text("uid",20),number(g.body.get("account")),region())).fetchone()
-        if not row:
-            abort(409, "Claim changed or already handled.")
-        if action == "link" and not sql("INSERT INTO cw_links VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
-                                        (row["uid"],row["account"],row["region"])).rowcount:
-            abort(409, "Account already linked.")
+        uid = text("uid", 20)
+        if not re.fullmatch(r"[0-9]{15,20}", uid):
+            abort(400, "Invalid Discord ID.")
+        bind_account(sql, uid, number(g.body.get("account")), region(), number(g.body.get("previous")))
     elif action == "save":
         if not me:
             abort(403, "Link your game account first.")
@@ -228,7 +374,7 @@ def manage(sql, notify):
             abort(409)
         if action == "void":
             sql("DELETE FROM cw_games WHERE match_id=%s", (key,))
-            sql("DELETE FROM cw_events WHERE payload->>'matchId'=%s", (key,))
+            rooms.withdraw_result(sql,key)
     else:
         abort(400)
 
@@ -267,7 +413,8 @@ def calendar(sql):
             r["trials"] = [t for t in invited if r["captain"] or t["confirmed"]]
             if mine and not mine["confirmed"]:
                 r["room_id"] = r["server_id"] = None
-        r.pop("lineups")
+        if not r["opponent"] or (mine and not mine["confirmed"]):
+            r.pop("lineups")
         r["mine"] = r["uid"] == g.uid
         if not g.uid:
             r.pop("uid")
@@ -300,7 +447,8 @@ def schedule(sql, notify):
         sql("""INSERT INTO cw_requests(id,uid,tag,availability,level,format,notes,created,expires,ping,starts,ends,games)
                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (secrets.token_hex(12),g.uid,code,label,squad["level"],fmt,notes,g.now,end+172800,ping,start,end,games))
-        notify(sql,"cw_request_posted",clan=code,ping=ping,availability=label,level=squad["level"],format=fmt)
+        notify(sql,"cw_request_posted",clan=code,ping=ping,availability=label,level=squad["level"],
+               format=fmt,region=squad["region"],games=games)
         return
     key = text("requestId",24)
     row = sql("SELECT * FROM cw_requests WHERE id=%s AND NOT closed FOR UPDATE", (key,)).fetchone()

@@ -1,3 +1,4 @@
+const translate = require('./locale');
 // Single polling bot. A stable topic allows recovery after a restart before acknowledgement.
 const MEMBER = 1;
 const ROLE = 0;
@@ -15,6 +16,7 @@ function permissions(guildId, botId, members, final) {
 }
 
 async function syncRoom(client, env, siteUrl, p, eventId) {
+  const t = translate(env.BOT_LANG);
   const parent = await client.channels.fetch(env.CW_REQUESTS_CHANNEL_ID);
   const guild = parent.guild;
   if (!guild || (p.serverId && p.serverId !== guild.id)) throw new Error('Training server mismatch');
@@ -22,7 +24,7 @@ async function syncRoom(client, env, siteUrl, p, eventId) {
   const channels = await guild.channels.fetch();
   let room = p.roomId ? channels.get(p.roomId) : channels.find(ch => ch?.topic === topic && ch.type === 0);
   if (room && (room.topic !== topic || room.type !== 0)) throw new Error('Training channel marker changed');
-  if (!room && p.final) return {};
+  if (!room && p.final && !p.awaitingResult) return {};
   const members = [];
   const missing = [];
   for (const id of new Set(p.members)) {
@@ -46,18 +48,18 @@ async function syncRoom(client, env, siteUrl, p, eventId) {
     await room.permissionOverwrites.set(overwrites, 'Sync training participants');
   }
   const labels = {
-    booked: 'Training confirmed', reminder: 'Training starts soon',
-    rescheduled: 'New time confirmed', declined: 'Time change declined or withdrawn',
-    lineup: 'Trial lineup updated', proposal: 'Time change proposed', finished: 'Training closed'
+    booked: t('Training confirmed'), reminder: t('Training starts soon'),
+    rescheduled: t('New time confirmed'), declined: t('Time change declined or withdrawn'),
+    lineup: t('Trial lineup updated'), proposal: t('Time change proposed'), finished: t('Training closed')
   };
   const lines = [
     '**' + (p.final ? labels.finished : labels[p.change]) + ' · ' + p.home + ' vs ' + p.away + '**',
-    'Scheduled for <t:' + p.start + ':F> – <t:' + p.end + ':t>',
+    t('Scheduled for') + ' <t:' + p.start + ':F> – <t:' + p.end + ':t>',
   ];
   if (!p.final) {
-    if (p.proposal) lines.push('Proposed: <t:' + p.proposal.start + ':F> – <t:' + p.proposal.end + ':t>. Waiting for the other captain.');
-    lines.push('Schedule and trial invites: ' + siteUrl + '/clan-wars/training');
-    if (missing.length) lines.push('Not on this Discord server: ' + missing.join(', '));
+    if (p.proposal) lines.push(t('Proposed') + ': <t:' + p.proposal.start + ':F> – <t:' + p.proposal.end + ':t>. ' + t('Waiting for the other captain.'));
+    lines.push(t('Schedule and trial invites')+': ' + siteUrl + '/clan-wars/training');
+    if (missing.length) lines.push(t('Not on this Discord server: ') + missing.join(', '));
     lines.push(members.map(id => '<@' + id + '>').join(' '));
   }
   await room.send({

@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS cw_members (
     squad text REFERENCES cw_squads(code), account bigint NOT NULL, position int NOT NULL,
     confirmed boolean NOT NULL DEFAULT false, PRIMARY KEY(squad,account), UNIQUE(squad,position)
 );
+ALTER TABLE cw_members ADD COLUMN IF NOT EXISTS trial boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS cw_member_lookup ON cw_members(account);
 ALTER TABLE cw_requests ADD COLUMN IF NOT EXISTS starts bigint,
     ADD COLUMN IF NOT EXISTS ends bigint, ADD COLUMN IF NOT EXISTS games int,
