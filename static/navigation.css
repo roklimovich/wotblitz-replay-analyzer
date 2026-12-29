@@ -3,7 +3,7 @@
   --frame-inset: clamp(14px, 2vw, 40px);
   --frame-gap: 14px;
   --frame-radius: 27px;
-  --frame-max: 1600px;
+  --frame-max: 1880px;
 }
 .topnav, .analyze-mode .layout, .analyze-mode .site-footer, .cw-layout {
   width: min(var(--frame-max), 100% - 2 * var(--frame-inset));
