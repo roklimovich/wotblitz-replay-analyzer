@@ -43,12 +43,12 @@ test('booking chat is private, reuses its channel, mentions only members and loc
     }},
     channels: {
       fetch: async () => ({
-        get: id => room?.id === id ? room : null,
+        get: id => id === '1587611354267918377' ? category : room?.id === id ? room : null,
         find: predicate => room && predicate(room) ? room : null,
       }),
       create: async data => {
         assert.equal(room, undefined);
-        assert.equal(data.parent, 'category');
+        assert.equal(data.parent, '1587611354267918377');
         perms = data.permissionOverwrites;
         room = {...data, id:'room',permissionOverwrites:{set: async rows=>{perms=rows;}},
                 send: async msg=>sent.push(msg)};
@@ -59,11 +59,18 @@ test('booking chat is private, reuses its channel, mentions only members and loc
   const client = {user:{id:'bot'},channels:{fetch:async()=>({guild,parentId:'category'})}};
   const p = {requestId:'abc123',members:['one','two','missing'],start:100,end:500,home:'AA',away:'BB',change:'booked'};
   const run = () => syncRoom(client,{CW_REQUESTS_CHANNEL_ID:'channel'},'https://example.test',p,'123');
+  let category;
+  await assert.rejects(run, /ACTIVE SCRIM category unavailable/);
+  category = {type:0};
+  await assert.rejects(run, /ACTIVE SCRIM category unavailable/);
+  assert.equal(room, undefined);
+  category = {type:4};
   const receipt = await run();
   assert.deepEqual(receipt,{roomId:'room',serverId:'guild'});
   assert.deepEqual(perms[0].deny,['ViewChannel']);
   assert.deepEqual(sent[0].allowedMentions,{parse:[],users:['one','two']});
   assert.ok(sent[0].content.includes('<@two>'));
+  category = undefined; // Existing rooms can still be updated and locked.
   await run(); // restart before ack
   Object.assign(p,receipt,{change:'lineup',members:['one','trial']});
   await run();

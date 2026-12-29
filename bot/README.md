@@ -52,7 +52,7 @@ The service checks the production whoami endpoint once per minute until the site
 
 ## Private training rooms
 
-Run one poller. The bot uses the server and category of CW_REQUESTS_CHANNEL_ID. Give the bot Manage Channels and Manage Roles for creating rooms and maintaining permission overwrites, plus View Channel, Read Message History and Send Messages. Do not grant Administrator. Check the category permissions and ensure participants are members of this server.
+Run one poller. The requests channel determines the Discord server. New private rooms are created only under ACTIVE SCRIM (`1587611354267918377`) on that server. If this category is unavailable, the bot retries without creating a room elsewhere. Existing rooms stay in place. Give the bot Manage Channels and Manage Roles for creating rooms and maintaining permission overwrites, plus View Channel, Read Message History and Send Messages. Do not grant Administrator. Check the category permissions and ensure participants are members of this server.
 
 Booking creates a private text channel. Both squads, including confirmed trial players, are mentioned. Discord notification settings still apply. Users absent from the server cannot be granted access and appear in the missing list. Server administrators can access private channels. The bot manages the channel topic and permissions, so avoid manual edits. Failed room updates retry on the next poll after 60 seconds. The bot locks ordinary participant posting after cancellation, result submission or two hours past the end. Channels are retained for manual cleanup.
 
