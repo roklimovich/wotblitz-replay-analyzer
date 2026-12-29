@@ -10,12 +10,44 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#121212;--sf:#1f1f1f;--sf2:#242424;--br:#313131;--or:#ff5500;--tx:#fff;--tx2:#b0b0b0;--tx3:#858585;--bl:#4b8ef5;--yw:#ffb800}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Inter,Arial,sans-serif}.wrap{max-width:920px;margin:0 auto;padding:38px 20px 56px}.logo{display:flex;align-items:center;gap:10px;width:max-content;margin-bottom:34px;color:var(--tx);font-weight:800;text-decoration:none}.mark{width:30px;height:30px;background:var(--or);clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);display:grid;place-items:center}h1{font-size:34px;line-height:1.15;margin:0 0 12px}h2{font-size:20px;margin:0 0 10px}h3{font-size:15px;margin:0 0 6px}p{margin:0 0 14px;color:var(--tx2)}.lead{max-width:720px;font-size:17px}.accent{color:var(--or);font-weight:700}.section{margin-top:28px}.card{background:var(--sf);border:1px solid var(--br);border-radius:8px;padding:20px;margin-top:14px}.formula{overflow-x:auto;background:#101010;border:1px solid var(--br);border-radius:6px;padding:16px;color:#f1f1f1;font:14px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.metric{padding:16px;background:var(--sf2);border:1px solid var(--br);border-radius:6px}.metric p:last-child{margin-bottom:0}.bands{width:100%;border-collapse:collapse;margin-top:10px}.bands th,.bands td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--br)}.bands th{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--tx3)}.bands tr:last-child td{border-bottom:0}.badge{display:inline-block;min-width:48px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;text-align:center;color:#111}.elite{background:var(--or);color:#fff}.high{background:var(--bl);color:#fff}.mid{background:var(--yw)}.low{background:#777;color:#fff}ul{margin:8px 0 0;padding-left:20px;color:var(--tx2)}li{margin:5px 0}.note{border-left:3px solid var(--or);padding:12px 14px;background:rgba(255,85,0,.08);border-radius:0 6px 6px 0}.back{display:inline-block;margin-top:28px;color:var(--or);font-weight:700;text-decoration:none}@media(max-width:620px){.wrap{padding:28px 16px 44px}h1{font-size:29px}.grid{grid-template-columns:1fr}.card{padding:16px}.formula{font-size:12px;padding:12px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Inter,Arial,sans-serif}.wrap{max-width:920px;margin:0 auto;padding:38px 20px 56px}.logo{display:flex;align-items:center;gap:10px;width:max-content;margin-bottom:34px;color:var(--tx);font-weight:800;text-decoration:none}.mark{width:30px;height:30px;background:var(--or);clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);display:grid;place-items:center}h1{font-size:34px;line-height:1.15;margin:0 0 12px}h2{font-size:20px;margin:0 0 10px}h3{font-size:15px;margin:0 0 6px}p{margin:0 0 14px;color:var(--tx2)}.lead{font-size:17px}.accent{color:var(--or);font-weight:700}.section{margin-top:28px}.card{background:var(--sf);border:1px solid var(--br);border-radius:8px;padding:20px;margin-top:14px}.formula{overflow-x:auto;background:#101010;border:1px solid var(--br);border-radius:6px;padding:16px;color:#f1f1f1;font:14px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.metric{padding:16px;background:var(--sf2);border:1px solid var(--br);border-radius:6px}.metric p:last-child{margin-bottom:0}.bands{width:100%;border-collapse:collapse;margin-top:10px}.bands th,.bands td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--br)}.bands th{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--tx3)}.bands tr:last-child td{border-bottom:0}.badge{display:inline-block;min-width:48px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;text-align:center;color:#111}.elite{background:var(--or);color:#fff}.high{background:var(--bl);color:#fff}.mid{background:var(--yw)}.low{background:#777;color:#fff}ul{margin:8px 0 0;padding-left:20px;color:var(--tx2)}li{margin:5px 0}.note{border-left:3px solid var(--or);padding:12px 14px;background:rgba(255,85,0,.08);border-radius:0 6px 6px 0}@media(max-width:620px){.wrap{padding:28px 16px 44px}h1{font-size:29px}.grid{grid-template-columns:1fr}.card{padding:16px}.formula{font-size:12px;padding:12px}}
+body .topnav{position:sticky;top:var(--frame-gap)}
+body{color-scheme:dark;font:16px/1.65 Inter,-apple-system,"Segoe UI",sans-serif}
+main.wrap{max-width:1040px;padding:clamp(10px,2vw,24px) clamp(16px,4vw,36px) 56px;margin:auto}
+main .logo{font-size:18px;min-height:44px;margin-bottom:26px}
+h1{font-size:clamp(30px,5vw,40px);line-height:1.15;letter-spacing:-.035em}
+h2{font-size:19px;line-height:1.35}
+section:not(.section),.card,.metric{border-radius:18px}
+section>p:last-child,.card>p:last-child{margin-bottom:0}
+a:focus-visible{outline:2px solid var(--or);outline-offset:4px}
+
+
+.bands th{color:var(--tx2)}
+.badge{color:var(--bg)}
+.badge.low{background:var(--tx2)}
+.formula{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:520px){
+  .bands{font-size:13px;line-height:1.45}
+  .bands th,.bands td{padding:10px 4px;vertical-align:top}
+  .bands th{letter-spacing:0}
+  .bands td:first-child{width:27%;overflow-wrap:anywhere}
+}
 </style>
+<link rel="stylesheet" href="/static/navigation.css">
+<script defer src="/static/navigation.js"></script>
 </head>
 <body>
+<header class="topnav" role="navigation" aria-label="Main">
+  <a class="wordmark" href="/"><img src="/static/favicon.svg" width="32" height="32" alt="">PERFORMANCE STATS</a>
+  <div class="nav-tabs">
+    <a class="nav-tab" id="navHome" href="/" data-i18n="nav.home">Home</a>
+    <a class="nav-tab" id="navAnalyze" href="/analyze" data-i18n="nav.analyze">Analyze</a>
+    <a class="nav-tab" href="/clan-wars/training">Clan Wars</a>
+    <a class="nav-tab" href="/bpr" aria-current="page">BPR 2.0</a>
+  </div>
+  <div class="nav-right"><a class="nav-cta open-analyzer" href="/analyze"><span data-i18n="hero.open">Open analyzer</span></a></div>
+</header>
 <main class="wrap">
-  <a class="logo" href="/"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>BlitzScrim</a>
   <h1>How BPR 2.0 works</h1>
   <p class="lead">BPR 2.0 is a <span class="accent">replay performance rating</span>. It combines damage impact, accuracy, support and Supremacy-mode contribution into one number, so players can be compared within the analyzed replay session.</p>
 
@@ -74,7 +106,6 @@ Supremacy = √(40 + iPoints + sPoints) / 0.13</div>
     <h2>Use BPR fairly</h2>
     <p class="note">BPR is best used to compare players in the same analyzed session, not as an absolute measure across every tank, tier, map or game mode. It describes measurable replay contribution, not every good decision a player makes.</p>
   </section>
-  <a class="back" href="/">← Back to analyzer</a>
 </main>
 </body>
 </html>

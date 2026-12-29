@@ -25,28 +25,22 @@
   --bg:#121212;--sf:#1F1F1F;--sf2:#242424;--sf3:#2A2A2A;
   --br:#313131;--br2:#3D3D3D;
   --or:#FF5500;--or2:#FF6D1A;--or-dim:rgba(255,85,0,.1);
-  --tx:#FFFFFF;--tx2:#9E9E9E;--tx3:#5C5C5C;
+  --tx:#FFFFFF;--tx2:#9E9E9E;--tx3:#9E9E9E;
   --gn:#1FD655;--rd:#FF4040;--bl:#4B8EF5;--yw:#FFB800;
-  --nav:232px;--r:6px;--rs:4px;
+  --nav:232px;--r:18px;--rs:11px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--tx);font-family:'Inter',-apple-system,sans-serif;font-size:14px;line-height:1.5;display:flex;flex-direction:column;min-height:100vh}
 
 /* â”€â”€ TOP NAV â”€â”€ */
-.topnav{height:56px;background:var(--sf);border-bottom:1px solid var(--br);display:flex;align-items:center;padding:0 20px;position:sticky;top:0;z-index:200;flex-shrink:0}
-.logo{display:flex;align-items:center;gap:10px;margin-right:28px;text-decoration:none;flex-shrink:0}
-.logo-hex{width:28px;height:28px;background:var(--or);clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);display:flex;align-items:center;justify-content:center}
-.logo-name{font-size:15px;font-weight:700;letter-spacing:.3px;color:var(--tx)}
-.nav-tabs{display:flex;align-items:center;gap:2px;flex:1}
-.nav-tab{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--rs);font-size:13px;font-weight:500;color:var(--tx2);text-decoration:none;transition:all .12s;cursor:pointer;border:none;background:none;white-space:nowrap}
-.nav-tab:hover{color:var(--tx);background:var(--sf2)}
-.nav-tab.active{color:var(--tx)}
-.nav-tab.dim{opacity:.35;pointer-events:none}
-.nav-right{display:flex;align-items:center;gap:8px;margin-left:auto}
 .lang-select{height:30px;border:1px solid var(--br);border-radius:var(--rs);background:var(--bg);color:var(--tx2);font:600 12px 'Inter',sans-serif;padding:0 8px;outline:none}
 .lang-select:focus{border-color:var(--or);color:var(--tx)}
-.nav-action{display:none}
+.report-actions{display:none;align-items:center;gap:8px}
+body.analyze-mode.has-session .report-actions{display:flex}
+.content>.report-actions{margin-bottom:var(--frame-gap);justify-content:flex-end;flex-wrap:wrap}
+.content>.report-actions .btn{flex:1;max-width:180px}
+.btn.nav-action{display:none}
 body.analyze-mode.has-session .nav-action{display:inline-flex}
 body.shared-mode #btnSharePanel{display:none}
 .share-expiry{display:none;height:30px;border:1px solid var(--br);border-radius:var(--rs);background:var(--bg);color:var(--tx2);font:600 12px 'Inter',sans-serif;padding:0 8px;outline:none}
@@ -59,72 +53,30 @@ body.shared-mode .share-expiry{display:none}
 .sys-pill.err .sys-dot{background:var(--rd);box-shadow:0 0 0 3px rgba(255,64,64,.12)}
 
 /* â”€â”€ LAYOUT â”€â”€ */
-.layout{display:flex;flex:1;min-height:0;overflow:hidden}
+.layout{display:flex;flex:1;min-height:0;gap:var(--frame-gap);margin-bottom:var(--frame-gap)}
 .home-main{display:none;flex:1;min-height:0;overflow-y:auto;background:var(--bg)}
 body:not(.home-mode):not(.analyze-mode) .layout{display:none}
-body.home-mode .home-main{display:flex;flex-direction:column}
+body.home-mode .home-main{display:block}
 body.home-mode .layout{display:none}
 body.analyze-mode .home-main{display:none}
 body.analyze-mode .layout{display:flex}
-.home-hero{position:relative;overflow:hidden;min-height:calc(100vh - 56px);padding:42px 48px 34px;background:#171717;border-bottom:1px solid var(--br)}
-.home-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,85,0,.15),transparent 34%),linear-gradient(180deg,#202020 0%,#171717 52%,var(--sf) 100%);pointer-events:none}
-.home-hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(90deg,rgba(0,0,0,.84),rgba(0,0,0,.18));pointer-events:none}
-.home-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(520px,1fr) minmax(360px,520px);grid-template-areas:"copy report";gap:20px;align-items:start;max-width:1380px;margin:0 auto}
-.home-copy{grid-area:copy;display:flex;flex-direction:column;min-height:0;padding:8px 0}
-.home-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:24px}
-.home-actions .btn{font-size:14px;padding:10px 18px}
-.home-note{font-size:12px;color:var(--tx3);font-weight:700;text-transform:uppercase;letter-spacing:.8px}
-.home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:50px;width:100%}
-.home-lower{position:relative;z-index:1;max-width:1380px;margin:22px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.home-card{background:rgba(18,18,18,.72);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-.home-card-k{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;color:var(--tx3);margin-bottom:8px}
-.home-card-v{font-size:13px;color:var(--tx2);line-height:1.6}
-.home-demo{padding:34px 48px 46px;background:var(--bg);border-top:1px solid var(--br)}
-.home-demo-inner{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(360px,.95fr);gap:18px;align-items:start}
-.home-demo-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
-.home-demo-title{font-size:18px;font-weight:800;color:var(--tx)}
-.home-demo-sub{font-size:13px;color:var(--tx3);margin-top:3px}
-.demo-board,.demo-summary{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);overflow:hidden}
-.demo-board-h{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--br);background:var(--sf2)}
-.demo-team-k{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;color:var(--tx3)}
-.demo-team-v{font-size:22px;font-weight:800;color:var(--tx);margin-top:2px}
-.demo-team-v.ac{color:var(--or)}
-.demo-vs{font-size:11px;font-weight:800;color:var(--tx3)}
-.demo-lists{display:grid;grid-template-columns:1fr 1fr}
-.demo-list:first-child{border-right:1px solid var(--br)}
-.demo-row{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--br)}
-.demo-row:last-child{border-bottom:none}
-.demo-rank{font-size:11px;font-weight:800;color:var(--tx3)}
-.demo-name{font-size:13px;font-weight:800;color:var(--tx)}
-.demo-tank{font-size:11px;color:var(--tx3);margin-top:1px}
-.demo-bpr{font-size:13px;font-weight:800;color:var(--tx)}
-.demo-bpr.ac{color:var(--or)}
-.demo-summary{padding:16px}
-.demo-summary-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--tx);margin-bottom:12px}
-.demo-summary-line{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;margin-bottom:11px}
-.demo-summary-k{font-size:11px;font-weight:800;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px}
-.demo-track{height:8px;background:var(--sf3);border-radius:999px;overflow:hidden}
-.demo-fill{height:100%;background:var(--or)}
-.demo-fill.blue{background:var(--bl)}
-.demo-summary-v{font-size:12px;font-weight:800;color:var(--tx2);text-align:right}
-.demo-note{margin-top:14px;border:1px solid var(--br);border-radius:var(--rs);padding:12px;background:var(--bg);font-size:13px;color:var(--tx2);line-height:1.6}
-
 /* â”€â”€ SIDEBAR â”€â”€ */
-.sidebar{width:var(--nav);background:var(--sf);border-right:1px solid var(--br);display:flex;flex-direction:column;padding:14px 10px;gap:4px;flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
-.side-head{padding:10px 10px 14px;border-bottom:1px solid var(--br);margin-bottom:8px}
-.side-title{font-size:13px;font-weight:800;color:var(--tx);letter-spacing:.2px}
-.side-sub{font-size:11px;color:var(--tx3);margin-top:3px;line-height:1.4}
+.sidebar{width:var(--nav);align-self:flex-start;max-height:100%;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;gap:3px;padding:12px}
+.sidebar,.page-hdr{background:var(--sf);border:1px solid var(--br);border-radius:var(--frame-radius);box-shadow:inset 0 1px #ffffff05}
+.side-head{padding:8px 12px 14px;border-bottom:1px solid var(--br);margin-bottom:2px}
+.side-title{font-size:16px;font-weight:700;color:var(--tx);letter-spacing:.2px}
+.side-sub{font-size:12px;color:var(--tx3);margin-top:3px;line-height:1.4}
 .sb-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--tx3);padding:10px 10px 4px;margin-top:4px}
 .sb-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--rs);font-size:13px;font-weight:600;color:var(--tx2);cursor:pointer;transition:all .12s;border:1px solid transparent;background:none;width:100%;text-align:left}
 .sb-item:hover{color:var(--tx);background:var(--sf2)}
 .sb-item.active{color:var(--tx);background:var(--sf3);border-color:var(--br)}
 .sb-item.active .sb-ico{color:var(--or)}
-.sb-item.dim{opacity:.35;pointer-events:none}
+.sb-item.dim{opacity:.6;pointer-events:none}
 .sb-ico{color:var(--tx3);flex-shrink:0;transition:color .12s}
 
 /* â”€â”€ BUTTONS â”€â”€ */
 .btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:var(--rs);font-family:'Inter',sans-serif;font-weight:600;font-size:13px;border:none;cursor:pointer;transition:all .12s;white-space:nowrap;flex-shrink:0}
-.btn-or{background:var(--or);color:#fff}
+.btn-or{background:var(--or);color:var(--bg);font-weight:700}
 .btn-or:hover{background:var(--or2)}
 .btn-or:active{transform:scale(.98)}
 .btn-ghost{background:transparent;color:var(--tx2);border:1px solid var(--br)}
@@ -136,75 +88,45 @@ body.analyze-mode .layout{display:flex}
 .metric-help{position:relative;display:inline-flex;align-items:center;gap:5px;vertical-align:middle}
 .info-dot{width:15px;height:15px;border:1px solid var(--br2);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--sf3);color:var(--tx2);font:800 10px/1 'Inter',sans-serif;cursor:help;padding:0;flex-shrink:0}
 .info-dot:hover,.info-dot:focus-visible{border-color:var(--or);color:var(--or);outline:none}
-.info-tip{position:absolute;left:0;top:calc(100% + 8px);z-index:90;width:280px;padding:10px 12px;border:1px solid var(--br2);border-radius:var(--r);background:#101010;box-shadow:0 14px 36px rgba(0,0,0,.45);color:var(--tx2);font-size:12px;font-weight:500;line-height:1.5;text-transform:none;letter-spacing:0;white-space:normal;opacity:0;visibility:hidden;transform:translateY(-3px);transition:.12s;pointer-events:none}
-.metric-help:hover .info-tip,.metric-help:focus-within .info-tip{opacity:1;visibility:visible;transform:translateY(0)}
 th .metric-help{display:inline-flex}
-th .info-tip{left:auto;right:0}
 
 /* â”€â”€ CONTENT â”€â”€ */
 .content{flex:1;min-width:0;display:flex;flex-direction:column;overflow-y:auto}
 
 /* â”€â”€ PAGE HEADER â”€â”€ */
-.page-hdr{position:relative;overflow:hidden;background:#171717;border-bottom:1px solid var(--br);padding:30px 28px 22px;flex-shrink:0}
-.page-hdr::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,85,0,.12),transparent 34%),linear-gradient(180deg,#202020 0%,#171717 52%,var(--sf) 100%);pointer-events:none}
-.page-hdr::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(90deg,rgba(0,0,0,.8),rgba(0,0,0,.18));pointer-events:none}
-.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(520px,1fr) minmax(360px,520px);grid-template-areas:"copy report" "upload upload";gap:18px;align-items:stretch}
-body.analyze-mode .page-hdr{padding:24px 28px 20px}
-body.analyze-mode .hero-grid{grid-template-columns:1fr;grid-template-areas:"upload"}
-body.analyze-mode .hero-copy,body.analyze-mode .report-preview{display:none}
-body.analyze-mode .upload-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.page-hdr{position:relative;overflow:hidden;flex-shrink:0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"upload"}
+body.analyze-mode .upload-card{background:transparent;border:0;box-shadow:none}
 body.analyze-mode .upload-grid{grid-template-columns:180px minmax(360px,1fr);align-items:start}
-body.analyze-mode .upload-grid>div:first-child{background:#151515;border:1px solid var(--br);border-radius:var(--r);padding:12px}
+body.analyze-mode .upload-grid>div:first-child{min-width:0}
 body.analyze-mode .mode-switch{background:var(--bg);border:1px solid var(--br);border-radius:var(--r);padding:4px;gap:4px;margin-bottom:0}
 body.analyze-mode .mode-btn{border-color:transparent;background:transparent;min-height:36px}
 body.analyze-mode .mode-btn.active{background:var(--or-dim);border-color:var(--or);color:var(--tx)}
-body.analyze-mode.has-session .page-hdr{padding:16px 28px}
-body.analyze-mode.has-session .upload-card{background:rgba(18,18,18,.74)}
-body.analyze-mode.has-session .upload-grid{grid-template-columns:180px minmax(360px,1fr)}
+body.analyze-mode.has-session .page-hdr{padding:14px}
+
 body.analyze-mode.has-session .drop-zone{min-height:92px;padding:16px}
 body.analyze-mode.has-session .upload-card-title{display:none}
 body.analyze-mode.has-session:not(.recording-session) .upload-card{display:none}
 body.analyze-mode.has-session:not(.recording-session) .new-analyze-card{display:flex}
-.hero-copy{grid-area:copy;display:flex;flex-direction:column;justify-content:space-between;min-height:320px;padding:8px 0}
-.eyebrow{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.8px;color:var(--or);margin-bottom:10px}
-.page-title{font-size:58px;font-weight:800;color:var(--tx);letter-spacing:0;line-height:.95;margin-bottom:14px}
-.page-sub{font-size:17px;color:var(--tx2);max-width:920px;margin:0;line-height:1.65}
-.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:auto;width:100%;transform:translateY(-28px)}
-.hero-stat{min-height:92px;background:rgba(18,18,18,.72);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:17px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);display:flex;flex-direction:column;justify-content:flex-start}
-.hero-stat-val{font-size:28px;font-weight:800;color:var(--tx);line-height:1}
-.hero-stat-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;color:var(--tx3);margin-top:8px}
-.report-preview{grid-area:report;background:rgba(18,18,18,.82);border:1px solid rgba(255,255,255,.11);border-radius:var(--r);padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04);min-height:320px}
-.preview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.preview-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--tx)}
-.preview-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--gn);font-weight:700}
-.preview-live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gn);box-shadow:0 0 0 3px rgba(31,214,85,.12)}
-.preview-score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:16px}
-.preview-team{border:1px solid var(--br);border-radius:var(--rs);padding:12px;background:var(--sf)}
-.preview-team.enemy{background:#181b20}
-.preview-k{font-size:10px;font-weight:800;color:var(--tx3);text-transform:uppercase;letter-spacing:.9px}
-.preview-v{font-size:28px;font-weight:800;color:var(--tx);line-height:1.1;margin-top:4px}
-.preview-v.ac{color:var(--or)}
-.preview-vs{font-size:11px;font-weight:800;color:var(--tx3)}
-.preview-bars{display:grid;gap:10px;margin-bottom:16px}
-.bar-row{display:grid;grid-template-columns:72px 1fr 42px;gap:10px;align-items:center}
-.bar-label{font-size:11px;color:var(--tx3);font-weight:700}
-.bar-track{height:8px;background:var(--sf3);border-radius:999px;overflow:hidden}
-.bar-fill{height:100%;background:var(--or)}
-.bar-fill.blue{background:var(--bl)}
-.bar-val{font-size:11px;color:var(--tx2);text-align:right;font-weight:700}
-.preview-list{display:grid;gap:8px}
-.preview-player{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--br);border-radius:var(--rs);background:rgba(255,255,255,.025)}
-.preview-rank{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--or);color:white;font-size:11px;font-weight:800}
-.preview-name{font-size:12px;color:var(--tx);font-weight:700}
-.preview-sub{font-size:11px;color:var(--tx3);margin-top:1px}
-.preview-bpr{font-size:12px;color:var(--tx);font-weight:800}
 .upload-card{grid-area:upload;background:rgba(18,18,18,.86);border:1px solid rgba(255,255,255,.12);border-radius:var(--r);padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.04)}
-.upload-card-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--tx3);margin-bottom:10px}
+.upload-card-title{font-size:clamp(22px,2.4vw,32px);font-weight:700;letter-spacing:-.03em;line-height:1.2;margin-bottom:20px}
+body.analyze-mode:not(.has-session) .upload-card{padding:clamp(16px,2vw,28px);width:100%;min-width:0}
+body.analyze-mode:not(.has-session) .drop-zone{flex-direction:column;justify-content:center;align-items:center;min-height:clamp(190px,32vh,320px);gap:22px}
+body.analyze-mode:not(.has-session) .drop-main{flex-direction:column;text-align:center;align-items:center}
+body.analyze-mode:not(.has-session) .drop-ico{width:44px;height:44px}
+body.analyze-mode:not(.has-session) .drop-title{font-size:17px}
+body.analyze-mode:not(.has-session) .drop-sub{font-size:13px}
+body.analyze-mode:not(.has-session) .drop-actions .btn{min-height:44px;padding-inline:24px}
+body.analyze-mode:not(.has-session) .mode-btn{font-size:14px;overflow-wrap:anywhere;min-width:0}
+body.analyze-mode .f-input-wide{width:100%;min-width:0}
 .upload-grid{display:grid;grid-template-columns:180px minmax(360px,1fr) 220px;gap:14px;align-items:stretch}
 .new-analyze-card{display:none;grid-area:upload;align-items:center;justify-content:space-between;gap:14px;background:rgba(18,18,18,.78);border:1px solid rgba(255,255,255,.12);border-radius:var(--r);padding:14px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-.new-analyze-copy{min-width:0}
+.new-analyze-copy,.strip>div{min-width:0}
+#sOurBest,#mBestPlayer{font-size:16px;line-height:1.35;overflow-wrap:anywhere;white-space:normal}
+.sp-lbl{max-width:100%;overflow-wrap:anywhere}
+.summary-box,.summary-text{min-width:0;overflow-wrap:anywhere}
 .new-analyze-title{font-size:13px;font-weight:800;color:var(--tx)}
-.new-analyze-sub{font-size:12px;color:var(--tx3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.new-analyze-sub{font-size:12px;color:var(--tx3);margin-top:1px;overflow-wrap:anywhere}
 body.shared-mode .upload-card-title,body.shared-mode .mode-switch,body.shared-mode .drop-zone,body.shared-mode #excelInput,body.shared-mode #teamDbStatus,body.shared-mode #sessionControls{display:none!important}
 body.shared-mode .upload-card{padding:12px 16px}
 body.shared-mode .upload-grid{display:block}
@@ -216,7 +138,7 @@ body.shared-mode .upload-grid{display:block}
 .session-meta{grid-column:1 / -1;font-size:12px;color:var(--tx3);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .session-meta strong{color:var(--tx)}
 .hidden-status{display:none}
-.db-status{font-size:12px;color:var(--tx3);line-height:1.4}
+.db-status{margin-top:12px;font-size:13px;color:var(--tx3);line-height:1.4}
 .db-status strong{color:var(--tx)}
 .import-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:0}
 body.analyze-mode .import-row{grid-column:1 / -1;display:grid;grid-template-columns:minmax(260px,1fr) auto;gap:8px;align-items:center;margin-top:2px}
@@ -251,10 +173,10 @@ body.analyze-mode .import-row{grid-column:1 / -1;display:grid;grid-template-colu
 .sp-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.9px;color:var(--tx3);margin-bottom:2px}
 .sp-val{font-size:19px;font-weight:700;color:var(--tx);line-height:1}
 .sp-val.ac{color:var(--or)}
-body.analyze-mode.has-session .strip{border:1px solid var(--br);border-radius:var(--r);background:rgba(18,18,18,.55);padding:14px 16px;margin-top:14px;display:grid!important;grid-template-columns:repeat(7,minmax(92px,1fr));gap:14px}
+body.analyze-mode.has-session .strip{border:1px solid var(--br);border-radius:var(--r);background:rgba(18,18,18,.55);padding:14px 16px;margin-top:14px;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px}
 
 /* â”€â”€ OVERVIEW SECTION â”€â”€ */
-.section{display:none;padding:24px 28px 32px;flex:1}
+.section{display:none;padding:var(--frame-gap) 0;flex:1}
 .section.visible{display:block}
 .panel-title{font-size:14px;font-weight:700;color:var(--tx);margin-bottom:12px}
 .analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(280px,1fr));gap:16px;margin-bottom:16px}
@@ -263,14 +185,22 @@ body.analyze-mode.has-session .strip{border:1px solid var(--br);border-radius:va
 .metric-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--tx3);margin-bottom:5px}
 .metric-val{font-size:22px;font-weight:700;color:var(--tx)}
 .metric-sub{font-size:12px;color:var(--tx3);margin-top:3px}
-.chart-box canvas{width:100%;height:220px;display:block}
+.chart-data{display:grid;gap:12px;font-size:13px;font-variant-numeric:tabular-nums}
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--tx2);font-size:12px}
+.chart-legend span::before{content:"";display:inline-block;width:9px;height:9px;background:var(--or);margin-right:6px;border-radius:50%}
+.chart-legend .enemy::before,.chart-line.enemy i{background:var(--bl)}
+.chart-line{display:grid;align-items:center;gap:10px;grid-template-columns:minmax(0,1fr) 9ch;text-align:right}
+.chart-line i{height:8px;background:var(--or);border-radius:3px}
+.chart-label{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.chart-label small{color:var(--tx2);flex:none}
 .summary-text{font-size:13px;color:var(--tx2);line-height:1.75;white-space:pre-line}
 .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:12px}
 .settings-row{border:1px solid var(--br);border-radius:var(--rs);padding:12px;background:var(--bg)}
 .settings-k{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--tx3);margin-bottom:4px}
-.settings-v{font-size:13px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settings-v{font-size:14px;color:var(--tx2);overflow-wrap:anywhere}
 .empty-analytics{padding:48px 16px;text-align:center;color:var(--tx3)}
-.site-footer{margin-top:auto;border-top:1px solid var(--br);padding:12px 28px;background:var(--sf);color:var(--tx3);font-size:12px;line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:14px}
+body:not(.analyze-mode) .site-footer{display:none}
+.site-footer{flex:none;margin-bottom:var(--frame-gap);border:1px solid var(--br);border-radius:var(--frame-radius);padding:12px 20px;background:var(--sf);color:var(--tx3);font-size:12px;line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:14px}
 .footer-credit{min-width:0}
 .footer-status{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .site-footer a{color:var(--tx2);text-decoration:none;font-weight:600}
@@ -278,29 +208,11 @@ body.analyze-mode.has-session .strip{border:1px solid var(--br);border-radius:va
 
 @media (max-width: 760px){
   body{font-size:13px}
-  .home-demo{padding:24px 14px 32px}
-  .home-demo-inner{grid-template-columns:1fr}
-  .demo-board-h{grid-template-columns:1fr;gap:8px}
-  .demo-lists{grid-template-columns:1fr}
-  .demo-list:first-child{border-right:none;border-bottom:1px solid var(--br)}
-  .demo-summary-line{grid-template-columns:1fr;gap:6px}
-  .demo-summary-v{text-align:left}
-  .topnav{height:auto;min-height:56px;padding:10px 12px;gap:8px;flex-wrap:wrap}
-  .logo{margin-right:8px}
-  .nav-tabs{order:3;width:100%;overflow-x:auto}
-  .nav-right{margin-left:0}
   .layout{display:block;overflow:visible}
   .sidebar{position:static;width:100%;height:auto;border-right:none;border-bottom:1px solid var(--br);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
   .sb-lbl{display:none}
   .sb-item{justify-content:center;padding:9px 6px;font-size:12px}
   .content{overflow:visible}
-  .page-hdr{padding:18px 14px}
-  .hero-grid{grid-template-columns:1fr;grid-template-areas:"copy" "report" "upload";gap:14px}
-  .hero-copy{min-height:auto}
-  .page-title{font-size:34px}
-  .hero-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;transform:none}
-  .hero-stat{min-height:78px;padding:11px 10px}
-  .hero-stat-val{font-size:20px}
   .upload-grid{grid-template-columns:1fr}
   .session-bar{grid-template-columns:1fr 1fr}
   .session-meta{grid-column:1 / -1;text-align:left;white-space:normal}
@@ -325,26 +237,13 @@ body.analyze-mode.has-session .strip{border:1px solid var(--br);border-radius:va
 }
 
 @media (max-width: 1320px){
-  .hero-grid{grid-template-columns:minmax(420px,1fr) minmax(360px,500px)}
   .upload-grid{grid-template-columns:170px minmax(320px,1fr) 170px}
 }
 
 @media (max-width: 980px){
-  .home-grid{grid-template-columns:1fr;grid-template-areas:"copy" "report"}
-  .home-stats{margin-top:28px}
-  .home-lower{grid-template-columns:1fr}
-  .home-demo-inner{grid-template-columns:1fr}
-  .hero-grid{grid-template-columns:1fr;grid-template-areas:"copy" "report" "upload"}
-  .page-title{font-size:46px}
-  .hero-copy{min-height:auto}
-  .preview-list{grid-template-columns:1fr 1fr}
   .upload-grid{grid-template-columns:1fr}
 }
 
-@media (max-width: 760px){
-  .page-title{font-size:34px}
-  .preview-list{grid-template-columns:1fr}
-}
 
 /* â”€â”€ MATCH OVERVIEW (two-team side by side) â”€â”€ */
 .match-wrap{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:start;margin-bottom:28px}
@@ -372,14 +271,10 @@ body.analyze-mode.has-session .strip{border:1px solid var(--br);border-radius:va
 .ov-name{font-size:13px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov-tank{font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .ov-stats{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}
-.ov-bpr{display:flex;align-items:center;gap:6px}
-.ov-hex{width:20px;height:20px;clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.ov-hex.elite{background:var(--or)}.ov-hex.high{background:var(--bl)}.ov-hex.mid{background:var(--yw)}.ov-hex.low{background:var(--sf3)}
-.ov-bpr-val{font-size:13px;font-weight:700;color:var(--tx)}
 .ov-adr{font-size:11px;color:var(--tx3)}
 
 /* â”€â”€ TOOLBAR â”€â”€ */
-.toolbar{display:none;align-items:center;justify-content:space-between;padding:12px 28px;border-bottom:1px solid var(--br);gap:10px;flex-wrap:wrap;background:var(--sf);flex-shrink:0}
+.toolbar{display:none;align-items:center;justify-content:space-between;padding:12px 16px;margin-top:var(--frame-gap);border:1px solid var(--br);border-radius:var(--r);gap:10px;flex-wrap:wrap;background:var(--sf);flex-shrink:0}
 .toolbar-l{display:flex;align-items:center;gap:8px}
 .search-wrap{position:relative}
 .s-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tx3);pointer-events:none}
@@ -395,7 +290,7 @@ body.analyze-mode.has-session .strip{border:1px solid var(--br);border-radius:va
 .dd-row input{accent-color:var(--or);cursor:pointer;width:14px;height:14px}
 
 /* â”€â”€ DETAIL TABLE â”€â”€ */
-.table-area{display:none;padding:20px 28px 32px}
+.table-area{display:none;padding:var(--frame-gap) 0}
 .table-card{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);overflow:hidden}
 table{width:100%;border-collapse:collapse;white-space:nowrap}
 thead{background:var(--sf2);border-bottom:1px solid var(--br)}
@@ -416,9 +311,12 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
 .avatar{width:30px;height:30px;border-radius:50%;background:var(--sf3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--tx3);flex-shrink:0;border:1px solid var(--br);text-transform:uppercase}
 .pname{font-size:13px;font-weight:600;color:var(--tx)}
 
-.bpr-cell{display:flex;align-items:center;gap:8px}
+.bpr-cell{display:inline-flex;align-items:center;vertical-align:middle;gap:7px;font-variant-numeric:tabular-nums}
+.ov-stats .bpr-hex,.player-kpi .bpr-hex{width:20px;height:20px}
+.ov-stats .bpr-v{font-size:13px}
+.player-kpi .bpr-v{font:inherit}
 .bpr-hex{width:26px;height:26px;clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.bpr-hex.elite{background:var(--or)}.bpr-hex.high{background:var(--bl)}.bpr-hex.mid{background:var(--yw)}.bpr-hex.low{background:var(--sf3)}
+.bpr-hex.elite{background:var(--or)}.bpr-hex.high{background:var(--bl)}.bpr-hex.mid{background:var(--yw)}.bpr-hex.low{background:#777}
 .bpr-v{font-size:14px;font-weight:700;color:var(--tx)}
 
 .td-n{font-size:13px;font-weight:500;color:var(--tx)}
@@ -438,7 +336,7 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
 .empty-s{font-size:13px}
 
 /* err panel */
-.err-panel{display:none;margin:14px 28px 0;background:rgba(255,64,64,.06);border:1px solid rgba(255,64,64,.2);border-radius:var(--r);padding:11px 15px}
+.err-panel{display:none;margin:14px 0;background:rgba(255,64,64,.06);border:1px solid rgba(255,64,64,.2);border-radius:var(--r);padding:11px 15px}
 .err-panel.show{display:block}
 .err-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--rd);margin-bottom:5px}
 .err-list{font-size:12px;color:var(--tx3);line-height:1.9;max-height:68px;overflow-y:auto}
@@ -457,8 +355,10 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
 .toast.ok::before{background:var(--gn)}.toast.err::before{background:var(--rd)}.toast.inf::before{background:var(--or)}
 @keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
-.player-modal{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.68)}
-.player-modal.show{display:flex}
+.player-modal{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:22px;width:100%;height:100%;max-width:none;max-height:none;background:transparent;color:inherit;border:none}
+.player-modal[open]{display:flex}
+.player-modal::backdrop{background:rgba(0,0,0,.68)}
+body:has(.player-modal[open]){overflow:hidden}
 .player-panel{width:min(720px,100%);background:var(--sf);border:1px solid var(--br2);border-radius:var(--r);box-shadow:0 26px 80px rgba(0,0,0,.55);overflow:hidden}
 .player-panel-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px;border-bottom:1px solid var(--br);background:linear-gradient(180deg,var(--sf2),var(--sf))}
 .player-panel-title{font-size:18px;font-weight:800;color:var(--tx)}
@@ -487,19 +387,17 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
 }
 
 @media (max-width: 760px){
-  body.analyze-mode{overflow-x:hidden}
-  body.analyze-mode .topnav{position:sticky;top:0}
-  body.analyze-mode .logo-name{font-size:13px}
-  body.analyze-mode .nav-tab{padding:7px 10px}
+  body.analyze-mode{height:auto;min-height:100dvh}
   body.analyze-mode .sys-pill{height:28px}
   body.analyze-mode .layout{display:block;min-height:auto;overflow:visible}
-  body.analyze-mode .sidebar{position:sticky;top:0;z-index:90;width:100%;height:auto;display:flex;flex-direction:row;gap:8px;overflow-x:auto;padding:8px 12px;border-right:none;border-bottom:1px solid var(--br);scrollbar-width:none}
-  body.analyze-mode .sidebar::-webkit-scrollbar{display:none}
+  body.analyze-mode .sidebar{position:sticky;top:0;z-index:90;width:100%;height:auto;display:flex;flex-direction:row;gap:8px;overflow-x:auto;padding:5px;max-height:none;margin-bottom:var(--frame-gap);border:1px solid var(--br);scrollbar-width:none}
+  body.analyze-mode .sidebar::-webkit-scrollbar{height:3px}
   body.analyze-mode .side-head,body.analyze-mode .sb-lbl{display:none}
   body.analyze-mode .sb-item{flex:0 0 auto;width:auto;min-width:max-content;padding:9px 11px;justify-content:center;font-size:12px;white-space:nowrap}
   body.analyze-mode .sb-item.dim{display:none}
   body.analyze-mode .content{overflow:visible;min-width:0}
-  body.analyze-mode .page-hdr{padding:12px;background:#171717}
+  body.analyze-mode:not(.has-session) .drop-zone{min-height:0;padding:16px 10px}
+  body.analyze-mode:not(.has-session) .mode-btn{font-size:13px;padding:8px 4px}
   body.analyze-mode .hero-grid{display:block}
   body.analyze-mode .upload-card{padding:12px;border-radius:var(--r)}
   body.analyze-mode .new-analyze-card{margin:0;padding:12px;align-items:flex-start;flex-direction:column}
@@ -507,7 +405,7 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
   body.analyze-mode .upload-grid{display:grid;grid-template-columns:1fr;gap:12px}
   body.analyze-mode .import-row{grid-template-columns:1fr}
   body.analyze-mode .import-row .btn{width:100%;justify-content:center}
-  body.analyze-mode .mode-switch{grid-template-columns:1fr 1fr;margin-bottom:0}
+  body.analyze-mode .mode-switch{grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));margin-bottom:0}
   body.analyze-mode .mode-btn{min-height:42px}
   body.analyze-mode .drop-zone{min-height:132px;padding:14px;gap:14px}
   body.analyze-mode .drop-main{align-items:flex-start}
@@ -518,55 +416,35 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
   body.analyze-mode .strip[style*="flex"]{display:grid!important}
   body.analyze-mode.has-session .strip{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 0;padding:12px}
   body.analyze-mode .sp-val{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  body.analyze-mode .section{padding:14px 12px 22px}
+  body.analyze-mode .section{padding:var(--frame-gap) 0}
   body.analyze-mode .match-wrap{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:0}
   body.analyze-mode .team-header{padding:12px}
   body.analyze-mode .ov-row{padding:11px 12px;gap:9px}
   body.analyze-mode .ov-avatar{width:26px;height:26px}
   body.analyze-mode .ov-name{font-size:12px}
   body.analyze-mode .ov-tank,body.analyze-mode .ov-adr{font-size:10px}
-  body.analyze-mode .ov-bpr-val{font-size:12px}
   body.analyze-mode .metric-grid,body.analyze-mode .analytics-grid,body.analyze-mode .settings-grid{grid-template-columns:1fr;gap:10px}
   body.analyze-mode .metric-box,body.analyze-mode .chart-box,body.analyze-mode .summary-box,body.analyze-mode .settings-box{padding:12px}
-  body.analyze-mode .chart-box canvas{height:190px}
+
   body.analyze-mode .toolbar{padding:10px 12px;gap:8px;align-items:stretch}
   body.analyze-mode .toolbar-l{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%}
   body.analyze-mode .search-wrap{min-width:0}
   body.analyze-mode .search-inp{width:100%;min-height:38px}
   body.analyze-mode .cnt-lbl{width:100%;text-align:left}
-  body.analyze-mode .table-area{padding:12px 12px 22px;overflow:hidden}
-  body.analyze-mode .table-card{overflow:visible}
+  body.analyze-mode .table-area{padding:var(--frame-gap) 0;overflow:hidden}
+  body.analyze-mode .table-card{overflow:auto}
   body.analyze-mode table{min-width:0}
   body.analyze-mode th,body.analyze-mode td{padding:10px 11px}
   body.analyze-mode .site-footer{padding:12px;text-align:center}
 }
 
 @media (max-width: 420px){
-  body.analyze-mode .topnav{padding:8px 10px}
-  body.analyze-mode .logo{width:100%;margin-right:0}
-  body.analyze-mode .nav-tabs{order:2;width:auto;flex:1}
-  body.analyze-mode .nav-right{order:2;margin-left:auto}
-  body.analyze-mode .strip{grid-template-columns:1fr}
   body.analyze-mode .toolbar-l{grid-template-columns:1fr}
   body.analyze-mode .dd-wrap .btn{width:100%;justify-content:center}
-  body.analyze-mode thead{display:none}
-  body.analyze-mode tbody,body.analyze-mode tr,body.analyze-mode td{display:block;width:100%}
-  body.analyze-mode tbody{display:grid;gap:10px}
-  body.analyze-mode tbody tr{border:1px solid var(--br);border-radius:var(--r);background:var(--sf);padding:8px}
-  body.analyze-mode tbody tr:hover{background:var(--sf)}
-  body.analyze-mode td{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--br);padding:8px 6px}
-  body.analyze-mode td:last-child{border-bottom:none}
-  body.analyze-mode td::before{content:attr(data-label);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--tx3)}
-  body.analyze-mode td[data-key="_rank"]{display:none}
-  body.analyze-mode td[data-key="nickname"]{grid-template-columns:1fr;padding-top:4px}
-  body.analyze-mode td[data-key="nickname"]::before{display:none}
-  body.analyze-mode .player-cell{gap:9px}
-  body.analyze-mode .pname{font-size:14px}
-  body.analyze-mode .tank-tag{max-width:100%;justify-self:start}
 }
 
 /* upload progress bar */
-.upload-prog{display:none;height:2px;background:var(--br);position:fixed;top:56px;left:0;right:0;z-index:300}
+.upload-prog{display:none;height:2px;background:var(--br);position:fixed;top:0;left:0;right:0;z-index:300}
 .upload-prog-fill{height:100%;background:var(--or);width:0%;transition:width .2s}
 .upload-prog.show{display:block}
 
@@ -574,15 +452,92 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--br);border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:var(--br2)}
+/* Navigation, focus and readable secondary labels */
+:root{color-scheme:dark}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--or2);outline-offset:3px}
+.btn,.nav-tab,.sb-item,.mode-btn,.lang-select,.share-expiry{min-height:38px;justify-content:center}
+.sb-item{justify-content:flex-start}
+.btn{text-decoration:none;white-space:normal;text-align:center}
+button:enabled:active,.nav-tab:active{opacity:.8}
+.sp-val,.metric-val,.player-panel,table{font-variant-numeric:tabular-nums}
+.sp-lbl{font-size:11px}
+.team-side,.upload-card,.chart-box,.settings-box,.metric-box,.player-panel-h>div{min-width:0;overflow-wrap:anywhere}
+body.shared-mode .upload-card,body.shared-mode #shareTtlSelect{display:none}
+.shared-error:not([hidden]){grid-area:upload;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:20px;border:1px solid var(--br);border-radius:var(--r);background:var(--sf)}
+.table-card{overflow:auto;scrollbar-color:var(--tx2) var(--sf)}
+.table-card::-webkit-scrollbar{height:10px}
+.table-card::-webkit-scrollbar-thumb{background:var(--tx2)}
+th:focus-visible{outline-offset:-3px}
+th[aria-sort="ascending"]::after{content:" ↑"}
+th[aria-sort="descending"]::after{content:" ↓"}
+.drop-zone{flex-wrap:wrap;min-height:130px}
+.session-meta,.err-list{white-space:pre-wrap;overflow-wrap:anywhere}
+body:not(.has-session) [data-i18n="settings.copySummary"]{display:none}
+body.analyze-mode .sb-item.active{background:var(--br);border-color:var(--br2);box-shadow:0 2px 6px #0003}
+.btn,.sb-item,.mode-btn,.sys-pill,.lang-select,.share-expiry{border-radius:999px}
+body.analyze-mode .mode-switch{border-radius:23px}
+body.analyze-mode .mode-btn{font-size:13px;min-height:40px}
+.drop-actions .btn{padding-inline:22px}
+body.analyze-mode .upload-grid>div:first-child{min-width:0}
+body.analyze-mode .mode-btn.active{background:var(--sf3);border-color:var(--br2)}
+body.analyze-mode .mode-btn.active{color:var(--or2)}
+.settings-row{min-width:0}
+.btn.nav-action{font-size:13px}
+.drop-main,.drop-zone,.session-meta,.toast,.ov-tank,.player-bar-k{overflow-wrap:anywhere}
+.drop-zone:focus-within{border-color:var(--or)}
+.player-panel{max-height:100%;overflow:auto}
+.player-panel-h{position:sticky;top:0;background:var(--sf);z-index:1}
+.modal-close{min-width:40px;min-height:40px}
+.info-dot{width:24px;height:24px;font-size:12px}
+#bprHelp{margin:auto;width:min(380px,90vw);border:1px solid var(--br2);border-radius:var(--r);background:var(--sf);color:var(--tx);padding:20px;box-shadow:0 12px 48px #0008}
+#bprHelp::backdrop{background:rgba(0,0,0,.4)}
+#bprHelp p{margin:8px 0 12px;color:var(--tx2)}
+#bprHelp a{color:var(--or2)}
+.toasts{max-width:calc(100vw - 40px)}
+.dd-menu{max-height:min(320px,45dvh)}
+@media(min-width:761px) and (max-width:1024px){
+  :root{--nav:184px}
+  body.analyze-mode .upload-grid,.analytics-grid,.match-wrap{grid-template-columns:minmax(0,1fr)}
+  .vs-col{padding:10px}
+  .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .site-footer{flex-wrap:wrap}
+}
+@media(max-width:760px){
+  body.has-session.analyze-mode .nav-action{min-width:0;padding:7px!important}
+  body.analyze-mode .sidebar{scrollbar-width:thin}
+  .sb-item,.btn,.nav-tab,.modal-close,.lang-select,.share-expiry,.dd-row,.link-btn{min-height:44px}
+  input.search-inp,input[type=text]{font-size:16px}
+  .team-header{flex-wrap:wrap;gap:8px}
+  .vs-col{padding:0}
+  .upload-prog{top:0}
+  body.analyze-mode .table-area{min-width:0}
+  .dd-menu{left:auto;right:0}
+  .player-panel{max-height:100%}
+  .player-bar-row{grid-template-columns:minmax(0,1fr) auto}
+  .player-bar-track{grid-row:2;grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+}
 </style>
+<link rel="stylesheet" href="/static/navigation.css">
+<script defer src="/static/navigation.js"></script>
+<link rel="stylesheet" href="/static/home.css">
 </head>
 <body>
 
-<div class="veil" id="veil"><div class="spinner"></div><div class="spin-lbl" id="veilMsg" data-i18n="state.processing">Processing replays...</div></div>
+<div class="veil" id="veil" role="status"><div class="spinner"></div><div class="spin-lbl" id="veilMsg" data-i18n="state.processing">Processing replays...</div></div>
 <div class="upload-prog" id="upProg"><div class="upload-prog-fill" id="upFill"></div></div>
-<div class="toasts" id="toasts"></div>
-<div class="player-modal" id="playerModal" onclick="closePlayerModal(event)">
-  <div class="player-panel" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle" onclick="event.stopPropagation()">
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div id="bprHelp" popover>
+  <strong>BPR 2.0</strong>
+  <p data-i18n="bpr.help"></p>
+  <a href="/bpr" target="_blank" rel="noopener" data-i18n="guide.link">How BPR works</a>
+</div>
+<dialog class="player-modal" id="playerModal" aria-labelledby="playerModalTitle" onclick="closePlayerModal(event)">
+  <div class="player-panel" onclick="event.stopPropagation()">
     <div class="player-panel-h">
       <div>
         <div class="player-panel-title" id="playerModalTitle" data-i18n="player.details">Player details</div>
@@ -595,149 +550,127 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
       <div class="player-bars" id="playerBars"></div>
     </div>
   </div>
-</div>
+</dialog>
 <input type="file" id="fileInput" multiple accept=".wotbreplay"/>
 <input type="file" id="folderFileInput" multiple accept=".wotbreplay" webkitdirectory/>
 <input type="file" id="excelInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
 
 <!-- TOP NAV -->
-<nav class="topnav">
-  <a class="logo" href="#">
-    <div class="logo-hex"><svg width="13" height="13" viewBox="0 0 24 24" fill="white"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-    <span class="logo-name">PERFORMANCE STATS</span>
-  </a>
+<nav class="topnav" aria-label="Main">
+  <a class="wordmark" href="/"><img src="/static/favicon.svg" width="32" height="32" alt="">PERFORMANCE STATS</a>
   <div class="nav-tabs">
-    <a class="nav-tab" id="navHome" href="/">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-      <span data-i18n="nav.home">Home</span>
-    </a>
-    <a class="nav-tab" id="navAnalyze" href="/analyze">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-      <span data-i18n="nav.analyze">Analyze</span>
-    </a>
+    <a class="nav-tab" id="navHome" href="/" data-i18n="nav.home">Home</a>
+    <a class="nav-tab" id="navAnalyze" href="/analyze" data-i18n="nav.analyze">Analyze</a>
+    <a class="nav-tab" href="/clan-wars/training">Clan Wars</a>
+    <a class="nav-tab" href="/bpr">BPR 2.0</a>
   </div>
   <div class="nav-right">
+    <a class="nav-cta account-link" href="/clan-wars/my"><span id="accountLabel" data-i18n="nav.signIn">Sign in</span></a>
+    <button class="nav-cta pick-replays" type="button" onclick="document.getElementById('fileInput').click()"><span data-i18n="upload.select">Select Files</span></button>
     <select class="lang-select" id="langSelect" title="Language">
       <option value="en">EN</option>
       <option value="fr">FR</option>
       <option value="ru">RU</option>
     </select>
-    <select class="share-expiry" id="shareTtlSelect" title="Share link expiration">
-      <option value="86400">24h</option>
-      <option value="259200">3d</option>
-      <option value="604800">7d</option>
-    </select>
-    <button class="btn btn-ghost nav-action" id="btnSharePanel" disabled onclick="createShareLink()" title="Share 24h link" style="font-size:12px;padding:7px 12px">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>
-      <span data-i18n="actions.share">Share</span>
-    </button>
-    <button class="btn btn-or nav-action" id="btnExportPanel" disabled onclick="exportXlsx()" title="Export Excel" style="font-size:12px;padding:7px 12px">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7"/><path d="M21 3l-9 9"/><path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/></svg>
-      <span data-i18n="actions.export">Export</span>
-    </button>
+    <div class="report-actions">
+      <select class="share-expiry" id="shareTtlSelect" title="Share link expiration">
+        <option value="86400">24h</option>
+        <option value="259200">3d</option>
+        <option value="604800">7d</option>
+      </select>
+      <button class="btn btn-ghost nav-action" id="btnSharePanel" disabled onclick="createShareLink()" title="Share 24h link" style="font-size:12px;padding:7px 12px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>
+        <span data-i18n="actions.share">Share</span>
+      </button>
+      <button class="btn btn-or nav-action" id="btnExportPanel" disabled onclick="exportXlsx()" title="Export Excel" style="font-size:12px;padding:7px 12px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7"/><path d="M21 3l-9 9"/><path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/></svg>
+        <span data-i18n="actions.export">Export</span>
+      </button>
+    </div>
   </div>
 </nav>
 
-<main class="home-main" id="homeMain">
-  <section class="home-hero">
-    <div class="home-grid">
-      <div class="home-copy">
-        <div>
-          <div class="eyebrow" data-i18n="hero.eyebrow">BPR 2.0 · Replay Analysis</div>
-          <div class="page-title">BlitzScrim</div>
-          <div class="page-sub" data-i18n="hero.sub">Analyze Blitz replay sessions, compare team performance, and leave with clear objectives after every block.</div>
-          <div class="home-actions">
-            <a class="btn btn-or" href="/analyze">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
-              <span data-i18n="hero.open">Open analyzer</span>
-            </a>
-            <span class="home-note" data-i18n="hero.note">Scrim reports · Individual sessions · Export ready</span>
-          </div>
-        </div>
-        <div class="home-stats">
-          <div class="hero-stat"><div class="hero-stat-val" id="globalReplays">-</div><div class="hero-stat-lbl" data-i18n="stats.replaysAnalyzed">Replays analyzed</div></div>
-          <div class="hero-stat"><div class="hero-stat-val" id="globalPlayers">-</div><div class="hero-stat-lbl" data-i18n="stats.playersAnalyzed">Players analyzed</div></div>
-          <div class="hero-stat"><div class="hero-stat-val" id="globalSessions">-</div><div class="hero-stat-lbl" data-i18n="stats.sessions">Sessions</div></div>
-        </div>
-      </div>
-
-      <div class="report-preview" aria-label="Session report preview">
-        <div class="preview-head">
-          <div class="preview-title" data-i18n="preview.title">Session report</div>
-          <div class="preview-live" data-i18n="state.ready">Ready</div>
-        </div>
-        <div class="preview-score">
-          <div class="preview-team">
-            <div class="preview-k" data-i18n="preview.ourBpr">Our BPR</div>
-            <div class="preview-v ac">1.12</div>
-          </div>
-          <div class="preview-vs">VS</div>
-          <div class="preview-team enemy">
-            <div class="preview-k" data-i18n="preview.enemyBpr">Enemy BPR</div>
-            <div class="preview-v">0.96</div>
-          </div>
-        </div>
-        <div class="preview-bars">
-          <div class="bar-row"><div class="bar-label">ADR</div><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><div class="bar-val">+184</div></div>
-          <div class="bar-row"><div class="bar-label" data-i18n="metric.support">Support</div><div class="bar-track"><div class="bar-fill blue" style="width:58%"></div></div><div class="bar-val" data-i18n="side.review">Review</div></div>
-          <div class="bar-row"><div class="bar-label" data-i18n="metric.accuracy">Accuracy</div><div class="bar-track"><div class="bar-fill" style="width:66%"></div></div><div class="bar-val">66%</div></div>
-        </div>
-        <div class="preview-list">
-          <div class="preview-player"><div class="preview-rank">1</div><div><div class="preview-name" data-i18n="preview.topPerformer">Top performer</div><div class="preview-sub" data-i18n="preview.damageSurvival">Damage pressure and survival</div></div><div class="preview-bpr">1.34</div></div>
-          <div class="preview-player"><div class="preview-rank">2</div><div><div class="preview-name" data-i18n="preview.nextObjective">Next objective</div><div class="preview-sub" data-i18n="preview.focusCalls">Earlier focus calls</div></div><div class="preview-bpr">+8%</div></div>
-        </div>
+<main class="home-main" id="homeMain" tabindex="0">
+  <section class="intro">
+    <div class="intro-copy">
+      <p class="kicker" data-i18n="hero.eyebrow">BPR 2.0 · Replay analysis</p>
+      <h1>BlitzScrim<span>.</span></h1>
+      <p data-i18n="home.pitch">Analyze your battles. Improve your team.</p>
+      <div class="intro-actions">
+        <a href="/analyze" class="btn btn-or" data-i18n="hero.open">Open analyzer</a>
+        <a href="/clan-wars/training" class="btn btn-ghost" data-i18n="home.find">Find training</a>
       </div>
     </div>
-    <div class="home-lower">
-      <div class="home-card"><div class="home-card-k" data-i18n="home.scrimTitle">Scrim analysis</div><div class="home-card-v" data-i18n="home.scrimText">Upload a block of replays and compare your team against the opponent side.</div></div>
-      <div class="home-card"><div class="home-card-k" data-i18n="home.individualTitle">Individual sessions</div><div class="home-card-v" data-i18n="home.individualText">Add replays match by match and finish with focused objectives.</div></div>
-      <div class="home-card"><div class="home-card-k" data-i18n="home.reportingTitle">Clean reporting</div><div class="home-card-v" data-i18n="home.reportingText">Charts, BPR ratings, summaries, and Excel exports stay in the analyzer workspace.</div></div>
+    <div class="scrim-plot">
+      <div class="plot-head">
+        <strong data-i18n="home.example">Sample session</strong>
+        <div class="segments" id="plotMetrics">
+          <button aria-pressed="true">BPR</button>
+          <button aria-pressed="false">ADR</button>
+        </div>
+      </div>
+      <div class="plot-values">
+        <div><span data-i18n="side.our">Our Team</span><strong id="plotOur"></strong></div>
+        <div><span data-i18n="side.enemy">Enemy Team</span><strong id="plotEnemy"></strong></div>
+        <span id="plotRound"></span>
+      </div>
+      <div id="plotGraph"></div>
     </div>
   </section>
-  <section class="home-demo" aria-label="Sample analysis">
-    <div class="home-demo-inner">
+  <dl class="public-totals">
+    <div><dt data-i18n="stats.replaysAnalyzed">Replays analyzed</dt><dd id="globalReplays">—</dd></div>
+    <div><dt data-i18n="stats.playersAnalyzed">Players analyzed</dt><dd id="globalPlayers">—</dd></div>
+    <div><dt data-i18n="stats.sessions">Sessions</dt><dd id="globalSessions">—</dd></div>
+    <div><dt data-i18n="home.clans">Ranked clans</dt><dd id="globalClans">—</dd></div>
+  </dl>
+  <div class="destinations">
+    <a href="/analyze">
+      <svg viewBox="0 0 170 80" aria-hidden="true">
+        <path stroke="currentColor" stroke-width="9" stroke-linecap="round" d="M12 66V57 M30 66V42 M48 66V49 M66 66V29 M84 66V39 M102 66V20 M120 66V33 M138 66V19 M156 66V8"/>
+        <path stroke="#4b8ef5" stroke-width="9" stroke-linecap="round" d="M30 66V42 M66 66V29 M102 66V20 M138 66V19"/>
+      </svg>
+      <h2 data-i18n="home.analyzer">Replay Analyzer</h2>
+      <p data-i18n="home.compare">Compare players and teams across replays.</p>
+    </a>
+    <a href="/clan-wars/training">
+      <svg viewBox="0 0 170 80" aria-hidden="true" fill="none" stroke-width="3">
+        <path stroke="currentColor" fill="#ff55001a" d="M9 17L38 7 67 17V37Q67 56 38 73Q9 56 9 37Z"/>
+        <path stroke="#4b8ef5" fill="#4b8ef51a" d="M103 17L132 7 161 17V37Q161 56 132 73Q103 56 103 37Z"/>
+        <path stroke="currentColor" d="M22 38L38 26 54 38M22 49L38 37 54 49"/>
+        <path stroke="#4b8ef5" d="M116 29L132 41 148 29M116 40L132 52 148 40"/>
+        <path stroke="#666" d="M90 28L80 50"/>
+      </svg>
+      <h2>Clan Wars</h2>
+      <p data-i18n="home.scrims">Find a training opponent and check the standings.</p>
+    </a>
+    <a href="/bpr">
+      <svg viewBox="0 0 170 80" aria-hidden="true" fill="none" stroke-linecap="round">
+        <path stroke="#414141" stroke-width="10" d="M19 72A66 66 0 0 1 151 72"/>
+        <path stroke="currentColor" stroke-width="10" d="M19 72A66 66 0 0 1 132 26"/>
+        <path stroke="#fff" stroke-width="4" d="M85 69L120 37"/>
+        <circle cx="85" cy="69" r="6" fill="#fff"/>
+      </svg>
+      <h2>BPR 2.0</h2>
+      <p data-i18n="home.rating">See how damage, accuracy and support affect your rating.</p>
+    </a>
+  </div>
+  <section class="sample">
+    <div class="sample-head">
       <div>
-        <div class="home-demo-head">
-          <div>
-            <div class="eyebrow" data-i18n="demo.eyebrow">Sample session</div>
-            <div class="home-demo-title" data-i18n="demo.title">Full scrim report preview</div>
-            <div class="home-demo-sub" data-i18n="demo.sub">Fictional players, same layout as a real analysis.</div>
-          </div>
-          <a class="btn btn-ghost" href="/analyze" data-i18n="demo.try">Try with replays</a>
-        </div>
-        <div class="demo-board">
-          <div class="demo-board-h">
-            <div><div class="demo-team-k" data-i18n="stats.ourAvgBpr">Our avg BPR</div><div class="demo-team-v ac">1.08</div></div>
-            <div class="demo-vs">VS</div>
-            <div style="text-align:right"><div class="demo-team-k" data-i18n="stats.enemyAvgBpr">Enemy avg BPR</div><div class="demo-team-v">0.94</div></div>
-          </div>
-          <div class="demo-lists">
-            <div class="demo-list">
-              <div class="demo-row"><div class="demo-rank">1</div><div><div class="demo-name">AsterRook</div><div class="demo-tank">Kranvagn</div></div><div class="demo-bpr ac">1.42</div></div>
-              <div class="demo-row"><div class="demo-rank">2</div><div><div class="demo-name">Northlane</div><div class="demo-tank">XM551 Sheridan</div></div><div class="demo-bpr">1.21</div></div>
-              <div class="demo-row"><div class="demo-rank">3</div><div><div class="demo-name">PulseNine</div><div class="demo-tank">Concept 1B</div></div><div class="demo-bpr">1.09</div></div>
-              <div class="demo-row"><div class="demo-rank">4</div><div><div class="demo-name">Vanta</div><div class="demo-tank">FV4005</div></div><div class="demo-bpr">0.96</div></div>
-            </div>
-            <div class="demo-list">
-              <div class="demo-row"><div class="demo-rank">1</div><div><div class="demo-name">IronVale</div><div class="demo-tank">M-VI-Yoh</div></div><div class="demo-bpr ac">1.31</div></div>
-              <div class="demo-row"><div class="demo-rank">2</div><div><div class="demo-name">Kairox</div><div class="demo-tank">T110E5</div></div><div class="demo-bpr">1.08</div></div>
-              <div class="demo-row"><div class="demo-rank">3</div><div><div class="demo-name">Sable</div><div class="demo-tank">Object 268/4</div></div><div class="demo-bpr">0.89</div></div>
-              <div class="demo-row"><div class="demo-rank">4</div><div><div class="demo-name">Mistral</div><div class="demo-tank">TVP T 50/51</div></div><div class="demo-bpr">0.73</div></div>
-            </div>
-          </div>
-        </div>
+        <h2 data-i18n="home.report">Explore a scrim report</h2>
+        <p data-i18n="home.fiction">7 battles · Fictional players and results</p>
       </div>
-      <div class="demo-summary">
-        <div class="demo-summary-title" data-i18n="demo.surfaces">What the report surfaces</div>
-        <div class="demo-summary-line"><div class="demo-summary-k" data-i18n="metric.adrEdge">ADR edge</div><div class="demo-track"><div class="demo-fill" style="width:67%"></div></div><div class="demo-summary-v">+216</div></div>
-        <div class="demo-summary-line"><div class="demo-summary-k" data-i18n="metric.focusFire">Focus fire</div><div class="demo-track"><div class="demo-fill blue" style="width:52%"></div></div><div class="demo-summary-v" data-i18n="side.review">Review</div></div>
-        <div class="demo-summary-line"><div class="demo-summary-k" data-i18n="metric.survival">Survival</div><div class="demo-track"><div class="demo-fill" style="width:74%"></div></div><div class="demo-summary-v" data-i18n="metric.strong">Strong</div></div>
-        <div class="demo-note" data-i18n="demo.aiNote">AI summary: damage pressure is ahead, but two early trades were split across targets. Next block: call the first focus target before crossing and keep the same heavy-side structure.</div>
-        <div class="demo-note" data-i18n="demo.excelNote">Excel export keeps both teams in separate sheets. Excel import can turn a saved team sheet into a local team database for later comparison.</div>
+      <div class="segments" id="sampleViews">
+        <button aria-pressed="true" data-i18n="home.overview">Overview</button>
+        <button aria-pressed="false" data-i18n="side.charts">Charts</button>
+        <button aria-pressed="false" data-i18n="side.our">Our Team</button>
+        <button aria-pressed="false" data-i18n="side.enemy">Enemy Team</button>
       </div>
     </div>
+    <div id="sampleContent"></div>
   </section>
 </main>
+
 
 <div class="layout">
 
@@ -757,11 +690,11 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
       <span data-i18n="side.charts">Charts</span>
     </button>
     <div class="sb-lbl" data-i18n="side.tables">Tables</div>
-    <button class="sb-item dim" id="sbOurTeam" data-section="our" onclick="switchSection('our')">
+    <button class="sb-item dim" disabled id="sbOurTeam" data-section="our" onclick="switchSection('our')">
       <span class="sb-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
       <span data-i18n="side.our">Our Team</span>
     </button>
-    <button class="sb-item dim" id="sbEnemyTeam" data-section="enemy" onclick="switchSection('enemy')">
+    <button class="sb-item dim" disabled id="sbEnemyTeam" data-section="enemy" onclick="switchSection('enemy')">
       <span class="sb-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
       <span data-i18n="side.enemy">Enemy Team</span>
     </button>
@@ -773,76 +706,16 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
   </aside>
 
   <!-- CONTENT -->
-  <div class="content" id="contentArea">
+  <main class="content" id="contentArea">
 
     <!-- PAGE HEADER -->
     <div class="page-hdr">
       <div class="hero-grid">
-        <div class="hero-copy">
-          <div>
-            <div class="eyebrow" data-i18n="hero.eyebrow">BPR 2.0 · Replay Analysis</div>
-            <div class="page-title">BlitzScrim</div>
-            <div class="page-sub" data-i18n="hero.sub">Analyze Blitz replay sessions, compare team performance, and leave with clear objectives after every block.</div>
-          </div>
-          <div class="hero-stats">
-            <div class="hero-stat"><div class="hero-stat-val">-</div><div class="hero-stat-lbl" data-i18n="stats.replaysAnalyzed">Replays analyzed</div></div>
-            <div class="hero-stat"><div class="hero-stat-val">-</div><div class="hero-stat-lbl" data-i18n="stats.playersAnalyzed">Players analyzed</div></div>
-            <div class="hero-stat"><div class="hero-stat-val">-</div><div class="hero-stat-lbl" data-i18n="stats.sessions">Sessions</div></div>
-          </div>
-        </div>
-
-        <div class="report-preview" aria-label="Session report preview">
-          <div class="preview-head">
-            <div class="preview-title" data-i18n="preview.title">Session report</div>
-            <div class="preview-live" data-i18n="state.ready">Ready</div>
-          </div>
-          <div class="preview-score">
-            <div class="preview-team">
-              <div class="preview-k" data-i18n="preview.ourBpr">Our BPR</div>
-              <div class="preview-v ac">1.12</div>
-            </div>
-            <div class="preview-vs">VS</div>
-            <div class="preview-team enemy">
-              <div class="preview-k" data-i18n="preview.enemyBpr">Enemy BPR</div>
-              <div class="preview-v">0.96</div>
-            </div>
-          </div>
-          <div class="preview-bars">
-            <div class="bar-row">
-              <div class="bar-label">ADR</div>
-              <div class="bar-track"><div class="bar-fill" style="width:72%"></div></div>
-              <div class="bar-val">+184</div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-label" data-i18n="metric.support">Support</div>
-              <div class="bar-track"><div class="bar-fill blue" style="width:58%"></div></div>
-              <div class="bar-val" data-i18n="side.review">Review</div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-label" data-i18n="metric.accuracy">Accuracy</div>
-              <div class="bar-track"><div class="bar-fill" style="width:66%"></div></div>
-              <div class="bar-val">66%</div>
-            </div>
-          </div>
-          <div class="preview-list">
-            <div class="preview-player">
-              <div class="preview-rank">1</div>
-              <div><div class="preview-name" data-i18n="preview.topPerformer">Top performer</div><div class="preview-sub" data-i18n="preview.damageSurvival">Damage pressure and survival</div></div>
-              <div class="preview-bpr">1.34</div>
-            </div>
-            <div class="preview-player">
-              <div class="preview-rank">2</div>
-              <div><div class="preview-name" data-i18n="preview.nextObjective">Next objective</div><div class="preview-sub" data-i18n="preview.focusCalls">Earlier focus calls</div></div>
-              <div class="preview-bpr">+8%</div>
-            </div>
-          </div>
-        </div>
-
         <div class="upload-card">
-          <div class="upload-card-title" data-i18n="upload.cardTitle">Replay input</div>
+          <h1 class="upload-card-title" data-i18n="upload.cardTitle">Analyze replays</h1>
           <div class="upload-grid">
             <div>
-              <div class="mode-switch" aria-label="Analysis mode">
+              <div class="mode-switch" role="group" aria-label="Analysis mode">
                 <button class="mode-btn active" id="modeScrim" onclick="setAnalysisMode('scrim')" data-i18n="mode.scrim">Scrim</button>
                 <button class="mode-btn" id="modeIndividual" onclick="setAnalysisMode('individual')" data-i18n="mode.individual">Individual</button>
               </div>
@@ -853,7 +726,7 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
               </div>
             </div>
 
-            <div class="drop-zone" id="dropZone" role="button" tabindex="0" onclick="openReplayPicker(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openReplayPicker(event)}">
+            <div class="drop-zone" id="dropZone" onclick="openReplayPicker(event)">
               <div class="drop-main">
                 <div class="drop-ico">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -872,8 +745,8 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
                 <button class="link-btn" id="clearBtn" onclick="event.stopPropagation();clearAll()" style="display:none" data-i18n="upload.clear">Clear</button>
               </div>
             </div>
-            <div class="import-row local-only">
-              <input class="f-input f-input-wide" id="folderInput" type="text"
+            <div class="import-row local-only" style="display:none">
+              <input class="f-input f-input-wide" id="folderInput" type="text" aria-label="Replay folder"
                 placeholder="D:\World of Tanks Blitz\replays\2026-03-18"
                 onkeydown="if(event.key==='Enter')generatePath()"/>
               <button class="btn btn-or" onclick="generatePath()">
@@ -884,15 +757,19 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
           </div>
           <div class="hidden-status">
             <div id="shareStatus" data-i18n="share.none">No shared link created</div>
-            <div id="teamDbStatus" data-i18n="teamDb.none">No team database loaded</div>
+
           </div>
+        </div>
+        <div class="shared-error" role="alert" hidden>
+          <strong data-i18n="share.expired">Shared link expired or unavailable</strong>
+          <a class="btn btn-or" href="/analyze" data-i18n="hero.open">Open analyzer</a>
         </div>
         <div class="new-analyze-card">
           <div class="new-analyze-copy">
             <div class="new-analyze-title" data-i18n="new.title">Analysis loaded</div>
             <div class="new-analyze-sub" data-i18n="new.sub">Start a new analysis to upload another replay set.</div>
           </div>
-          <button class="btn btn-or" onclick="clearAll()" data-i18n="new.button">New Analyze</button>
+          <button class="btn btn-or" onclick="clearAll()" data-i18n="new.button">New analysis</button>
         </div>
       </div>
 
@@ -909,8 +786,8 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
         <div><div class="sp-lbl" data-i18n="stats.replays">Replays</div><div class="sp-val" id="sReplays">-</div></div>
         <div><div class="sp-lbl" data-i18n="stats.ourPlayers">Our Players</div><div class="sp-val" id="sOurPlayers">-</div></div>
         <div><div class="sp-lbl" data-i18n="stats.enemyPlayers">Enemy Players</div><div class="sp-val" id="sEnemyPlayers">-</div></div>
-        <div><div class="sp-lbl metric-help" data-i18n-help="stats.ourAvgBpr">Our Avg BPR <button class="info-dot" type="button" aria-label="What is BPR 2.0?">i</button><span class="info-tip">BPR 2.0 is a replay performance score combining damage impact, accuracy, support actions and game mode contribution. It is designed for comparison inside the analyzed session.</span></div><div class="sp-val ac" id="sOurBpr">-</div></div>
-        <div><div class="sp-lbl metric-help" data-i18n-help="stats.enemyAvgBpr">Enemy Avg BPR <button class="info-dot" type="button" aria-label="What is BPR 2.0?">i</button><span class="info-tip">BPR 2.0 is a replay performance score combining damage impact, accuracy, support actions and game mode contribution. It is designed for comparison inside the analyzed session.</span></div><div class="sp-val" id="sEnemyBpr">-</div></div>
+        <div><div class="sp-lbl metric-help" data-i18n-help="stats.ourAvgBpr">Our Avg BPR </div><div class="sp-val ac" id="sOurBpr">-</div></div>
+        <div><div class="sp-lbl metric-help" data-i18n-help="stats.enemyAvgBpr">Enemy Avg BPR </div><div class="sp-val" id="sEnemyBpr">-</div></div>
         <div><div class="sp-lbl" data-i18n="stats.ourBest">Our Best</div><div class="sp-val ac" id="sOurBest">-</div></div>
         <div><div class="sp-lbl" data-i18n="stats.parseErrors">Parse Errors</div><div class="sp-val" id="sErr" style="color:var(--rd)">-</div></div>
       </div>
@@ -929,7 +806,7 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
         <div class="team-side">
           <div class="team-header">
             <span class="team-label-our" data-i18n="side.our">Our Team</span>
-            <span class="team-avg-bpr"><span class="metric-help" data-i18n-help="stats.avgBpr">Avg BPR <button class="info-dot" type="button" aria-label="What is BPR 2.0?">i</button><span class="info-tip">BPR 2.0 is a replay performance score combining damage impact, accuracy, support actions and game mode contribution. It is designed for comparison inside the analyzed session.</span></span> <span id="ovOurAvg">-</span></span>
+            <span class="team-avg-bpr"><span class="metric-help" data-i18n-help="stats.avgBpr">Avg BPR </span> <span id="ovOurAvg">-</span></span>
           </div>
           <div class="ov-list" id="ovOurList"></div>
         </div>
@@ -943,7 +820,7 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
         <div class="team-side">
           <div class="team-header">
             <span class="team-label-enemy" data-i18n="side.enemy">Enemy Team</span>
-            <span class="team-avg-bpr"><span class="metric-help" data-i18n-help="stats.avgBpr">Avg BPR <button class="info-dot" type="button" aria-label="What is BPR 2.0?">i</button><span class="info-tip">BPR 2.0 is a replay performance score combining damage impact, accuracy, support actions and game mode contribution. It is designed for comparison inside the analyzed session.</span></span> <span id="ovEnemyAvg">-</span></span>
+            <span class="team-avg-bpr"><span class="metric-help" data-i18n-help="stats.avgBpr">Avg BPR </span> <span id="ovEnemyAvg">-</span></span>
           </div>
           <div class="ov-list" id="ovEnemyList"></div>
         </div>
@@ -964,9 +841,9 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
           <div class="metric-box"><div class="metric-lbl" data-i18n="metric.replayHealth">Replay Health</div><div class="metric-val" id="mReplayHealth">-</div><div class="metric-sub" id="mReplayHealthSub">-</div></div>
         </div>
         <div class="analytics-grid">
-          <div class="chart-box"><div class="panel-title" data-i18n="chart.averages">Team Averages</div><canvas id="chartAverages" width="520" height="220"></canvas></div>
-          <div class="chart-box"><div class="panel-title" data-i18n="chart.types">Tank Type Mix</div><canvas id="chartTypes" width="520" height="220"></canvas></div>
-          <div class="chart-box"><div class="panel-title" data-i18n="chart.topBpr">Top BPR Players</div><canvas id="chartTopBpr" width="520" height="220"></canvas></div>
+          <div class="chart-box"><div class="panel-title" data-i18n="chart.averages">Team Averages</div><div class="chart-data" id="chartAverages"></div></div>
+          <div class="chart-box"><div class="panel-title" data-i18n="chart.types">Tank Type Mix</div><div class="chart-data" id="chartTypes"></div></div>
+          <div class="chart-box"><div class="panel-title" data-i18n="chart.topBpr">Top BPR Players</div><div class="chart-data" id="chartTopBpr"></div></div>
           <div class="summary-box"><div class="panel-title" data-i18n="chart.summary">Session Summary</div><div class="summary-text" id="aiSummary">-</div></div>
         </div>
       </div>
@@ -989,6 +866,7 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
           <button class="btn btn-ghost" onclick="document.getElementById('excelInput').click()" data-i18n="settings.importExcel">Import team Excel</button>
           <button class="btn btn-ghost" onclick="copySessionSummary()" data-i18n="settings.copySummary">Copy Summary</button>
         </div>
+        <div class="db-status" role="status" id="teamDbStatus" data-i18n="teamDb.none">No team database loaded</div>
       </div>
     </div>
 
@@ -1000,7 +878,7 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
           <input class="search-inp" id="searchOur" data-i18n-placeholder="table.searchPlayer" placeholder="Search player..." oninput="renderTable('our')"/>
         </div>
         <div class="dd-wrap" id="ddOurWrap">
-          <button class="btn btn-ghost" style="font-size:12px;padding:7px 12px" onclick="toggleDD('our')">
+          <button class="btn btn-ghost" style="font-size:12px;padding:7px 12px" aria-controls="ddOurMenu" aria-expanded="false" onclick="toggleDD('our')">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg>
             <span data-i18n="table.columns">Columns</span>
           </button>
@@ -1027,7 +905,7 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
           <input class="search-inp" id="searchEnemy" data-i18n-placeholder="table.searchPlayer" placeholder="Search player..." oninput="renderTable('enemy')"/>
         </div>
         <div class="dd-wrap" id="ddEnemyWrap">
-          <button class="btn btn-ghost" style="font-size:12px;padding:7px 12px" onclick="toggleDD('enemy')">
+          <button class="btn btn-ghost" style="font-size:12px;padding:7px 12px" aria-controls="ddEnemyMenu" aria-expanded="false" onclick="toggleDD('enemy')">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg>
             <span data-i18n="table.columns">Columns</span>
           </button>
@@ -1046,27 +924,43 @@ td{padding:12px 14px;font-size:13px;color:var(--tx2);vertical-align:middle}
       </div>
     </div>
 
-    <footer class="site-footer">
-      <div class="footer-credit">
-        <span data-i18n="footer.credit">PerFORmance · Based on the original WoT Blitz Replay Analyzer project by</span>
-        <a href="https://github.com/roklimovich/wotblitz-replay-analyzer" target="_blank" rel="noopener noreferrer">roklimovich</a>.
-        <a href="/bpr">How BPR works</a> ·
-        <a href="/privacy" data-i18n="footer.privacy">Privacy</a>
-      </div>
-      <div class="footer-status">
-        <button class="sys-pill" id="sysPill" onclick="refreshHealth(true)" title="System status">
-          <span class="sys-dot"></span><span id="sysTxt" data-i18n="state.checking">Checking</span>
-        </button>
-      </div>
-    </footer>
-
-  </div><!-- /content -->
+  </main><!-- /content -->
 </div><!-- /layout -->
+
+<footer class="site-footer">
+  <div class="footer-credit">
+    <span data-i18n="footer.credit">PerFORmance · Based on the original WoT Blitz Replay Analyzer project by</span>
+    <a href="https://github.com/roklimovich/wotblitz-replay-analyzer" target="_blank" rel="noopener noreferrer">roklimovich</a>.
+    <a href="/bpr" target="_blank" rel="noopener" data-i18n="guide.link">How BPR works</a> ·
+    <a href="/privacy" target="_blank" rel="noopener" data-i18n="footer.privacy">Privacy</a>
+  </div>
+  <div class="footer-status">
+    <button class="sys-pill" id="sysPill" onclick="refreshHealth(true)" title="System status">
+      <span class="sys-dot"></span><span id="sysTxt" data-i18n="state.checking">Checking</span>
+    </button>
+  </div>
+</footer>
 
 <script>
 const API = '';
 const I18N = {
   en: {
+    'bpr.elite':'Elite',
+    'bpr.high':'High',
+    'bpr.mid':'Mid',
+    'bpr.low':'Low',
+    'home.pitch':'Analyze your battles. Improve your team.',
+    'home.find':'Find training',
+    'home.example':'Sample session',
+    'home.clans':'Ranked clans',
+    'home.analyzer':'Replay Analyzer',
+    'home.compare':'Compare players and teams across replays.',
+    'home.scrims':'Find a training opponent and check the standings.',
+    'home.rating':'See how damage, accuracy and support affect your rating.',
+    'home.report':'Explore a scrim report',
+    'home.fiction':'7 battles · Fictional players and results',
+    'home.overview':'Overview',
+    'home.round':'Battle {n} of 7',
     'nav.home':'Home',
     'nav.analyze':'Analyze',
     'actions.share':'Share',
@@ -1080,7 +974,7 @@ const I18N = {
     'upload.generate':'Generate',
     'new.title':'Analysis loaded',
     'new.sub':'Start a new analysis to upload another replay set.',
-    'new.button':'New Analyze',
+    'new.button':'New analysis',
     'side.title':'Analyzer',
     'side.sub':'Import, review, share.',
     'side.workflow':'Workflow',
@@ -1093,9 +987,8 @@ const I18N = {
     'side.settings':'Settings',
     'bpr.help':'BPR 2.0 is a replay performance score combining damage impact, accuracy, support actions and game mode contribution. It is designed for comparison inside the analyzed session.',
     'hero.eyebrow':'BPR 2.0 · Replay Analysis',
-    'hero.sub':'Analyze Blitz replay sessions, compare team performance, and leave with clear objectives after every block.',
+    'nav.signIn':'Sign in', 'nav.myTeam':'My team',
     'hero.open':'Open analyzer',
-    'hero.note':'Scrim reports · Individual sessions · Export ready',
     'stats.replaysAnalyzed':'Replays analyzed',
     'stats.playersAnalyzed':'Players analyzed',
     'stats.sessions':'Sessions',
@@ -1107,27 +1000,9 @@ const I18N = {
     'stats.avgBpr':'Avg BPR',
     'stats.ourBest':'Our Best',
     'stats.parseErrors':'Parse Errors',
-    'preview.title':'Session report',
-    'preview.ourBpr':'Our BPR',
-    'preview.enemyBpr':'Enemy BPR',
-    'preview.topPerformer':'Top performer',
-    'preview.damageSurvival':'Damage pressure and survival',
-    'preview.nextObjective':'Next objective',
-    'preview.focusCalls':'Earlier focus calls',
-    'home.scrimTitle':'Scrim analysis',
-    'home.scrimText':'Upload a block of replays and compare your team against the opponent side.',
-    'home.individualTitle':'Individual sessions',
-    'home.individualText':'Add replays match by match and finish with focused objectives.',
-    'home.reportingTitle':'Clean reporting',
-    'home.reportingText':'Charts, BPR ratings, summaries, and Excel exports stay in the analyzer workspace.',
-    'demo.eyebrow':'Sample session',
-    'demo.title':'Full scrim report preview',
-    'demo.sub':'Fictional players, same layout as a real analysis.',
-    'demo.try':'Try with replays',
-    'demo.surfaces':'What the report surfaces',
-    'demo.aiNote':'AI summary: damage pressure is ahead, but two early trades were split across targets. Next block: call the first focus target before crossing and keep the same heavy-side structure.',
-    'demo.excelNote':'Excel export keeps both teams in separate sheets. Excel import can turn a saved team sheet into a local team database for later comparison.',
-    'upload.cardTitle':'Replay input',
+    'upload.cardTitle':'Analyze replays',
+    'metric.tie':'Teams are tied',
+    'guide.link':'How BPR works',
     'upload.limits':'Up to {files} files · {mb} MB total · .wotbreplay only',
     'upload.onlyReplay':'Only .wotbreplay files are accepted.',
     'session.start':'Start Session',
@@ -1282,6 +1157,22 @@ const I18N = {
     'col.account_id':'Account ID'
   },
   fr: {
+    'bpr.elite':'Élite',
+    'bpr.high':'Élevé',
+    'bpr.mid':'Moyen',
+    'bpr.low':'Faible',
+    'home.pitch':'Analyse tes batailles. Fais progresser ton équipe.',
+    'home.find':'Trouver un adversaire',
+    'home.example':'Session fictive',
+    'home.clans':'Clans classés',
+    'home.analyzer':'Analyse de replays',
+    'home.compare':'Compare les joueurs et les équipes sur plusieurs batailles.',
+    'home.scrims':'Trouve un adversaire et consulte le classement.',
+    'home.rating':'Découvre comment les dégâts, la précision et le soutien influencent ta note.',
+    'home.report':'Exemple de rapport',
+    'home.fiction':'7 batailles · Joueurs et résultats fictifs',
+    'home.overview':'Aperçu',
+    'home.round':'Bataille {n} sur 7',
     'nav.home':'Accueil',
     'nav.analyze':'Analyse',
     'actions.share':'Partager',
@@ -1308,9 +1199,8 @@ const I18N = {
     'side.settings':'Paramètres',
     'bpr.help':'Le BPR 2.0 est un score de performance qui combine impact en dégâts, précision, actions de support et contribution au mode de jeu. Il sert à comparer les joueurs dans la session analysée.',
     'hero.eyebrow':'BPR 2.0 · Analyse de replays',
-    'hero.sub':'Analyse les sessions Blitz, compare les performances d’équipe et repars avec des objectifs clairs après chaque bloc.',
+    'nav.signIn':'Connexion', 'nav.myTeam':'Mon équipe',
     'hero.open':'Ouvrir l’analyseur',
-    'hero.note':'Rapports scrim · Sessions individuelles · Export prêt',
     'stats.replaysAnalyzed':'Replays analysés',
     'stats.playersAnalyzed':'Joueurs analysés',
     'stats.sessions':'Sessions',
@@ -1322,27 +1212,9 @@ const I18N = {
     'stats.avgBpr':'BPR moyen',
     'stats.ourBest':'Notre meilleur',
     'stats.parseErrors':'Erreurs parse',
-    'preview.title':'Rapport de session',
-    'preview.ourBpr':'Notre BPR',
-    'preview.enemyBpr':'BPR adverse',
-    'preview.topPerformer':'Meilleur joueur',
-    'preview.damageSurvival':'Pression dégâts et survie',
-    'preview.nextObjective':'Prochain objectif',
-    'preview.focusCalls':'Calls focus plus tôt',
-    'home.scrimTitle':'Analyse scrim',
-    'home.scrimText':'Importe un bloc de replays et compare ton équipe à l’équipe adverse.',
-    'home.individualTitle':'Sessions individuelles',
-    'home.individualText':'Ajoute les replays match après match et termine avec des objectifs ciblés.',
-    'home.reportingTitle':'Rapports propres',
-    'home.reportingText':'Graphiques, notes BPR, résumés et exports Excel restent dans l’espace d’analyse.',
-    'demo.eyebrow':'Session exemple',
-    'demo.title':'Aperçu complet d’un rapport scrim',
-    'demo.sub':'Joueurs fictifs, même structure qu’une vraie analyse.',
-    'demo.try':'Tester avec des replays',
-    'demo.surfaces':'Ce que le rapport fait ressortir',
-    'demo.aiNote':'Résumé IA : la pression dégâts est devant, mais deux trades précoces ont été divisés sur plusieurs cibles. Prochain bloc : annoncer la première cible focus avant la traversée et garder la même structure côté lourds.',
-    'demo.excelNote':'L’export Excel sépare les deux équipes en feuilles distinctes. L’import Excel peut transformer une feuille d’équipe en base locale pour comparaison.',
-    'upload.cardTitle':'Import de replays',
+    'upload.cardTitle':'Analyser les replays',
+    'metric.tie':'Équipes à égalité',
+    'guide.link':'Calcul du BPR',
     'upload.limits':'Jusqu’à {files} fichiers · {mb} MB au total · .wotbreplay uniquement',
     'upload.onlyReplay':'Seuls les fichiers .wotbreplay sont acceptés.',
     'session.start':'Démarrer session',
@@ -1497,6 +1369,22 @@ const I18N = {
     'col.account_id':'Account ID'
   },
   ru: {
+    'bpr.elite':'Элитный',
+    'bpr.high':'Высокий',
+    'bpr.mid':'Средний',
+    'bpr.low':'Низкий',
+    'home.pitch':'Разбирайте бои и улучшайте командную игру.',
+    'home.find':'Найти соперника',
+    'home.example':'Пример сессии',
+    'home.clans':'Кланов в рейтинге',
+    'home.analyzer':'Анализ реплеев',
+    'home.compare':'Сравните результаты игроков и команд за серию боёв.',
+    'home.scrims':'Найдите соперника для тренировки и посмотрите рейтинг кланов.',
+    'home.rating':'Узнайте, как урон, точность и помощь команде влияют на рейтинг.',
+    'home.report':'Пример отчёта о тренировке',
+    'home.fiction':'7 боёв · Вымышленные игроки и результаты',
+    'home.overview':'Обзор',
+    'home.round':'Бой {n} из 7',
     'nav.home':'Главная',
     'nav.analyze':'Анализ',
     'actions.share':'Поделиться',
@@ -1523,9 +1411,8 @@ const I18N = {
     'side.settings':'Настройки',
     'bpr.help':'BPR 2.0 — это рейтинг эффективности в реплее, который учитывает урон, точность, поддержку и вклад в режим боя. Он предназначен для сравнения игроков внутри анализируемой сессии.',
     'hero.eyebrow':'BPR 2.0 · Анализ реплеев',
-    'hero.sub':'Анализируйте сессии Blitz, сравнивайте командную эффективность и получайте понятные цели после каждого блока.',
+    'nav.signIn':'Войти', 'nav.myTeam':'Моя команда',
     'hero.open':'Открыть анализатор',
-    'hero.note':'Отчёты тренировок · Индивидуальные сессии · Готово к экспорту',
     'stats.replaysAnalyzed':'Реплеев проанализировано',
     'stats.playersAnalyzed':'Игроков проанализировано',
     'stats.sessions':'Сессии',
@@ -1537,27 +1424,9 @@ const I18N = {
     'stats.avgBpr':'Ср. BPR',
     'stats.ourBest':'Наш лучший',
     'stats.parseErrors':'Ошибки разбора',
-    'preview.title':'Отчёт сессии',
-    'preview.ourBpr':'Наш BPR',
-    'preview.enemyBpr':'BPR противника',
-    'preview.topPerformer':'Лучший игрок',
-    'preview.damageSurvival':'Урон и выживаемость',
-    'preview.nextObjective':'Следующая цель',
-    'preview.focusCalls':'Более ранние фокус-коллы',
-    'home.scrimTitle':'Анализ тренировки',
-    'home.scrimText':'Загрузите блок реплеев и сравните свою команду с противником.',
-    'home.individualTitle':'Индивидуальные сессии',
-    'home.individualText':'Добавляйте реплеи после каждого боя и завершайте сессию с конкретными целями.',
-    'home.reportingTitle':'Чистые отчёты',
-    'home.reportingText':'Графики, рейтинги BPR, резюме и Excel-экспорт остаются в рабочей области анализатора.',
-    'demo.eyebrow':'Пример сессии',
-    'demo.title':'Полный пример отчёта тренировки',
-    'demo.sub':'Вымышленные игроки, та же структура, что и в реальном анализе.',
-    'demo.try':'Попробовать с реплеями',
-    'demo.surfaces':'Что показывает отчёт',
-    'demo.aiNote':'AI-резюме: давление уроном выше, но два ранних размена были разделены по разным целям. Следующий блок: назвать первую фокус-цель до переезда и сохранить структуру тяжёлого направления.',
-    'demo.excelNote':'Excel-экспорт хранит команды на отдельных листах. Excel-импорт может превратить сохранённый лист команды в локальную базу для дальнейшего сравнения.',
-    'upload.cardTitle':'Ввод реплеев',
+    'upload.cardTitle':'Анализ реплеев',
+    'metric.tie':'Команды на равных',
+    'guide.link':'Как считается BPR',
     'upload.limits':'До {files} файлов · {mb} MB всего · только .wotbreplay',
     'upload.onlyReplay':'Принимаются только файлы .wotbreplay.',
     'session.start':'Начать сессию',
@@ -1773,11 +1642,15 @@ function columnLabel(column) {
 }
 
 function metricHelp(label) {
-  return `<span class="metric-help">${label}<button class="info-dot" type="button" aria-label="What is BPR 2.0?" onclick="event.stopPropagation()">i</button><span class="info-tip">${t('bpr.help')}</span></span>`;
+  return `<span class="metric-help">${label}${bprButton()}</span>`;
+}
+
+function bprButton() {
+  return '<button class="info-dot" type="button" aria-label="BPR 2.0" popovertarget="bprHelp" onclick="event.stopPropagation()">i</button>';
 }
 
 function inlineMetricHelp(key) {
-  return `${t(key)} <button class="info-dot" type="button" aria-label="What is BPR 2.0?">i</button><span class="info-tip">${t('bpr.help')}</span>`;
+  return `${t(key)} ${bprButton()}`;
 }
 
 document.addEventListener('DOMContentLoaded', setupLanguage);
@@ -1789,8 +1662,23 @@ document.addEventListener('DOMContentLoaded', loadSharedReport);
 document.addEventListener('DOMContentLoaded', restoreLiveSession);
 document.addEventListener('DOMContentLoaded', restoreTeamDatabase);
 document.addEventListener('DOMContentLoaded', setupShareExpiry);
+document.addEventListener('DOMContentLoaded', () => {
+  const actions = document.querySelector('.report-actions');
+  const compact = matchMedia('(max-width: 1240px)');
+  function placeReportActions() {
+    if (compact.matches) document.getElementById('contentArea').prepend(actions);
+    else document.querySelector('.nav-right').append(actions);
+  }
+  compact.addEventListener('change', placeReportActions);
+  placeReportActions();
+});
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closePlayerModal();
+  if (e.key !== 'Escape') return;
+  const menu = document.querySelector('.dd-menu.open');
+  if (menu) {
+    setMenuOpen(menu, false);
+    menu.previousElementSibling.focus();
+  }
 });
 
 function setupShareExpiry() {
@@ -1823,6 +1711,7 @@ window.addEventListener('beforeunload', e => {
 });
 
 function setupLanguage() {
+  if (sessionStorage.cw) document.getElementById('accountLabel').dataset.i18n = 'nav.myTeam';
   const stored = localStorage.getItem('blitzscrim.lang');
   currentLang = stored && I18N[stored] ? stored : 'en';
   const select = document.getElementById('langSelect');
@@ -1836,13 +1725,14 @@ function setupLanguage() {
 function setLanguage(lang) {
   currentLang = I18N[lang] ? lang : 'en';
   localStorage.setItem('blitzscrim.lang', currentLang);
+  refreshHealth();
   applyLanguage();
   if (ourData.length || enemyData.length) {
     renderOverview();
+    buildDD('our');
+    buildDD('enemy');
     renderAnalytics();
   }
-  if (curSection === 'our') renderTable('our');
-  if (curSection === 'enemy') renderTable('enemy');
 }
 
 function applyLanguage() {
@@ -1852,6 +1742,7 @@ function applyLanguage() {
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     el.placeholder = t(el.dataset.i18nPlaceholder, el.placeholder);
+    el.setAttribute('aria-label', el.placeholder);
   });
   document.querySelectorAll('[data-i18n-title]').forEach(el => {
     el.title = t(el.dataset.i18nTitle, el.title);
@@ -1870,12 +1761,13 @@ function applyLanguage() {
 function initPageMode() {
   const cleanPath = location.pathname.replace(/\/$/, '');
   const isAnalyze = cleanPath === '/analyze' || cleanPath.startsWith('/s/');
-  const isShared = !!shareIdFromPath();
+  const isShared = cleanPath.startsWith('/s/');
   document.body.classList.toggle('analyze-mode', isAnalyze);
   document.body.classList.toggle('home-mode', !isAnalyze);
   document.body.classList.toggle('shared-mode', isShared);
   document.getElementById('navHome')?.classList.toggle('active', !isAnalyze);
   document.getElementById('navAnalyze')?.classList.toggle('active', isAnalyze);
+  document.getElementById(isAnalyze ? 'navAnalyze' : 'navHome').setAttribute('aria-current', 'page');
   if (isAnalyze) switchSection('overview');
 }
 
@@ -2036,6 +1928,8 @@ function emptyLiveSession() {
 
 function setAnalysisMode(mode) {
   analysisMode = mode;
+  document.getElementById('modeScrim').setAttribute('aria-pressed', mode === 'scrim');
+  document.getElementById('modeIndividual').setAttribute('aria-pressed', mode === 'individual');
   if (liveSession.active) liveSession.mode = mode;
   document.getElementById('modeScrim').classList.toggle('active', mode === 'scrim');
   document.getElementById('modeIndividual').classList.toggle('active', mode === 'individual');
@@ -2121,7 +2015,7 @@ function saveLiveSession() {
 }
 
 function restoreLiveSession() {
-  if (shareIdFromPath()) return;
+  if (location.pathname !== '/analyze') return;
   try {
     const stored = JSON.parse(localStorage.getItem('blitzscrim.liveSession') || 'null');
     if (stored && (stored.active || stored.processed)) {
@@ -2201,8 +2095,9 @@ function applyResults(j) {
   set('sEnemyPlayers', enemyData.length);
   set('sOurBpr',       avgF(ourData,   'BPR'));
   set('sEnemyBpr',     avgF(enemyData, 'BPR'));
-  set('sOurBest',      ourData[0]?.nickname ?? '-');
-  set('sErr',          j.errors?.length || 0);
+  set('sOurBest',      bprAdrSort([...ourData])[0]?.nickname ?? '-');
+  set('sErr', j.errors?.length || 0);
+  document.getElementById('sErr').style.color = j.errors?.length ? 'var(--rd)' : 'var(--tx)';
 
   if (j.errors?.length) {
     document.getElementById('errPanel').classList.add('show');
@@ -2214,7 +2109,9 @@ function applyResults(j) {
 
   // unlock sidebar items
   document.getElementById('sbOurTeam').classList.remove('dim');
+  document.getElementById('sbOurTeam').disabled = false;
   document.getElementById('sbEnemyTeam').classList.remove('dim');
+  document.getElementById('sbEnemyTeam').disabled = false;
   document.getElementById('btnExportPanel').disabled = false;
   document.getElementById('btnSharePanel').disabled = false;
   document.getElementById('clearBtn').style.display = 'inline-flex';
@@ -2231,14 +2128,16 @@ function switchSection(sec) {
   curSection = sec;
 
   // sidebar
-  document.querySelectorAll('.sb-item').forEach(el => el.classList.remove('active'));
-  document.querySelector(`.sb-item[data-section="${sec}"]`)?.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(el => {
+    const current = el.dataset.section === sec;
+    el.classList.toggle('active', current);
+    el.setAttribute('aria-current', current ? 'page' : 'false');
+  });
 
-  document.getElementById('navHome')?.classList.toggle('active', document.body.classList.contains('home-mode'));
-  document.getElementById('navAnalyze')?.classList.toggle('active', document.body.classList.contains('analyze-mode'));
+  document.querySelectorAll('.dd-menu.open').forEach(menu => setMenuOpen(menu, false));
 
   // panels
-  document.getElementById('secOverview').style.display  = sec==='overview' ? 'block'  : 'none';
+  document.getElementById('secOverview').style.display  = sec==='overview' && (ourData.length || enemyData.length) ? 'block'  : 'none';
   document.getElementById('secAnalytics').style.display = sec==='analytics' ? 'block' : 'none';
   document.getElementById('secSettings').style.display  = sec==='settings' ? 'block' : 'none';
   document.getElementById('toolbarOur').style.display   = sec==='our'      ? 'flex'   : 'none';
@@ -2262,15 +2161,15 @@ function renderOverview() {
 
   document.getElementById('ovOurList').innerHTML   = sorted_our.map((p,i)   => ovRow(p, i+1)).join('');
   document.getElementById('ovEnemyList').innerHTML = sorted_enemy.map((p,i) => ovRow(p, i+1)).join('');
-  document.getElementById('secOverview').style.display = 'block';
+
 }
 
-function ovRow(p, rank) {
+function ovRow(p, rank, useDefaultHandler=true) {
   const in2 = String(p.nickname||'?').slice(0,2).toUpperCase();
-  const cls  = bprClass(p.BPR);
   const rkCls = rank<=3 ? `r${rank}` : '';
-  const playerId = escAttr(p.account_id);
-  return `<div class="ov-row" role="button" tabindex="0" data-player-id="${playerId}" onclick="openPlayerModal(this.dataset.playerId)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlayerModal(this.dataset.playerId)}">
+  const playerId = escAttr(p.account_id || p.nickname);
+  const handler = useDefaultHandler ? 'onclick="openPlayerModal(this.dataset.playerId)"' : '';
+  return `<div class="ov-row" role="button" tabindex="0" data-player-id="${playerId}" ${handler} onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
     <span class="ov-rank ${rkCls}">${rank}</span>
     <div class="ov-avatar">${esc(in2)}</div>
     <div class="ov-info">
@@ -2278,12 +2177,7 @@ function ovRow(p, rank) {
       <div class="ov-tank">${esc(p.main_tank)}</div>
     </div>
     <div class="ov-stats">
-      <div class="ov-bpr">
-        <div class="ov-hex ${cls}">
-          <svg width="8" height="8" viewBox="0 0 24 24" fill="white"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        </div>
-        <span class="ov-bpr-val">${p.BPR}</span>
-      </div>
+      ${bprBadge(p.BPR)}
       <div class="ov-adr">ADR ${p.ADR}</div>
     </div>
   </div>`;
@@ -2296,6 +2190,10 @@ function findPlayer(accountId) {
 
 function openPlayerModal(accountId) {
   const p = findPlayer(accountId);
+  showPlayerDetails(p, maxMetric('assist'));
+}
+
+function showPlayerDetails(p, supportMax) {
   if (!p) return;
 
   const battles = Number(p.battles) || 0;
@@ -2303,7 +2201,7 @@ function openPlayerModal(accountId) {
   set('playerModalSub', `${p.main_tank || t('player.unknownTank')} - ${battles} ${battles === 1 ? t('player.battle') : t('player.battles')}`);
 
   document.getElementById('playerKpis').innerHTML = [
-    modalKpi('BPR 2.0', p.BPR),
+    `<div class="player-kpi"><div class="player-kpi-k">BPR 2.0</div><div class="player-kpi-v">${bprBadge(p.BPR)}</div></div>`,
     modalKpi('ADR', p.ADR),
     modalKpi('KPR', p.KPR),
     modalKpi(t('col.battles'), battles)
@@ -2315,14 +2213,15 @@ function openPlayerModal(accountId) {
     modalBar(t('player.killsBattle'), p.KPR, 3),
     modalBar(t('metric.accuracy'), p.AccH, 100, '%'),
     modalBar(t('player.penRate'), p.AccP, 100, '%'),
-    modalBar(t('metric.support'), p.assist, Math.max(1, maxMetric('assist')))
+    modalBar(t('metric.support'), p.assist, Math.max(1, supportMax))
   ].join('');
 
-  document.getElementById('playerModal')?.classList.add('show');
+  document.getElementById('playerModal').showModal();
+  document.querySelector('.player-panel').scrollTop = 0;
 }
 
 function closePlayerModal() {
-  document.getElementById('playerModal')?.classList.remove('show');
+  document.getElementById('playerModal').close();
 }
 
 function modalKpi(label, value) {
@@ -2347,7 +2246,10 @@ function renderAnalytics() {
   const hasData = ourData.length || enemyData.length;
   document.getElementById('analyticsEmpty').style.display = hasData ? 'none' : 'block';
   document.getElementById('analyticsContent').style.display = hasData ? 'block' : 'none';
-  if (!hasData) return;
+  if (!hasData) {
+    set('aiSummary', '');
+    return;
+  }
 
   const ourBpr = avgNum(ourData, 'BPR');
   const enemyBpr = avgNum(enemyData, 'BPR');
@@ -2360,9 +2262,9 @@ function renderAnalytics() {
   const replayHealth = lastSession.discovered ? Math.round((lastSession.processed / lastSession.discovered) * 100) : 100;
 
   set('mBprEdge', signed(bprEdge));
-  set('mBprEdgeSub', bprEdge >= 0 ? t('metric.ourTeamLeads') : t('metric.enemyTeamLeads'));
+  set('mBprEdgeSub', Math.abs(bprEdge) < .005 ? t('metric.tie') : bprEdge > 0 ? t('metric.ourTeamLeads') : t('metric.enemyTeamLeads'));
   set('mAdrEdge', signed(adrEdge));
-  set('mAdrEdgeSub', adrEdge >= 0 ? t('metric.damageAdvantage') : t('metric.damageDeficit'));
+  set('mAdrEdgeSub', Math.abs(adrEdge) < .005 ? t('metric.tie') : adrEdge > 0 ? t('metric.damageAdvantage') : t('metric.damageDeficit'));
   set('mBestPlayer', best?.nickname || '-');
   set('mBestPlayerSub', best ? `BPR ${best.BPR} - ADR ${best.ADR}` : '-');
   set('mReplayHealth', `${replayHealth}%`);
@@ -2370,11 +2272,11 @@ function renderAnalytics() {
 
   drawGroupedBars('chartAverages', [
     {label:'BPR', our:ourBpr, enemy:enemyBpr},
-    {label:'ADR / 1000', our:ourAdr / 1000, enemy:enemyAdr / 1000},
+    {label:'ADR', our:ourAdr, enemy:enemyAdr},
     {label:'KPR', our:avgNum(ourData, 'KPR'), enemy:avgNum(enemyData, 'KPR')},
-    {label:'AccH / 100', our:avgNum(ourData, 'AccH') / 100, enemy:avgNum(enemyData, 'AccH') / 100},
+    {label:t('metric.accuracy'), our:avgNum(ourData, 'AccH'), enemy:avgNum(enemyData, 'AccH'), suffix:'%'},
   ]);
-  drawTypeBars('chartTypes', ['HT','MT','LT','TD'].map(k => ({label:k, our:sumNum(ourData,k), enemy:sumNum(enemyData,k)})));
+  drawGroupedBars('chartTypes', ['HT','MT','LT','TD'].map(k => ({label:k, our:sumNum(ourData,k), enemy:sumNum(enemyData,k)})));
   drawTopBars('chartTopBpr', allPlayers.slice(0, 7).map(p => ({label:p.nickname, value:p.BPR, team:ourData.includes(p) ? 'our' : 'enemy'})));
   document.getElementById('aiSummary').textContent = buildSessionSummary({ourBpr, enemyBpr, ourAdr, enemyAdr, best, replayHealth});
 }
@@ -2400,10 +2302,10 @@ function buildSessionSummary(ctx) {
         : t('summary.objectiveDamage'));
     }
   } else {
-    lines.push(bprDiff >= 0
+    lines.push(Math.abs(bprDiff) < .005 ? `BPR · ${t('metric.tie')}` : bprDiff > 0
       ? tf('summary.teamEdge', {value:bprDiff.toFixed(2)})
       : tf('summary.teamGap', {value:Math.abs(bprDiff).toFixed(2)}));
-    lines.push(adrDiff >= 0
+    lines.push(Math.abs(adrDiff) < .5 ? `ADR · ${t('metric.tie')}` : adrDiff > 0
       ? tf('summary.damageAhead', {value:adrDiff.toFixed(0)})
       : tf('summary.damageBehind', {value:Math.abs(adrDiff).toFixed(0)}));
     if (ctx.best) lines.push(tf('summary.standout', {name:ctx.best.nickname, bpr:ctx.best.BPR, adr:ctx.best.ADR, tank:ctx.best.main_tank}));
@@ -2418,60 +2320,36 @@ function buildSessionSummary(ctx) {
   return lines.join('\n');
 }
 
-function drawGroupedBars(id, rows) {
-  const canvas = document.getElementById(id), ctx = canvas.getContext('2d');
-  clearCanvas(ctx, canvas);
-  const max = Math.max(1, ...rows.flatMap(r => [r.our, r.enemy]));
-  const left = 46, top = 22, barW = 26, gap = 62, base = canvas.height - 38, h = canvas.height - 70;
-  rows.forEach((r, i) => {
-    const x = left + i * (barW * 2 + gap);
-    drawBar(ctx, x, base, barW, h * r.our / max, '#FF5500');
-    drawBar(ctx, x + barW + 5, base, barW, h * r.enemy / max, '#4B8EF5');
-    label(ctx, r.label, x - 12, canvas.height - 14, '#9E9E9E', 11);
-  });
-  legend(ctx, [[t('side.our'),'#FF5500'],[t('side.enemy'),'#4B8EF5']]);
+function chartBar(team, value, max, suffix='') {
+  const width = Math.max(0, Number(value) || 0) / max * 100;
+  const text = Number(value).toLocaleString(currentLang, {maximumFractionDigits:2});
+  return `<div class="chart-line ${team}" role="img" aria-label="${escAttr(t('side.'+team))} ${text}${suffix}">
+    <i style="width:${width}%"></i><span>${text}${suffix}</span></div>`;
 }
 
-function drawTypeBars(id, rows) {
-  const canvas = document.getElementById(id), ctx = canvas.getContext('2d');
-  clearCanvas(ctx, canvas);
-  const max = Math.max(1, ...rows.flatMap(r => [r.our, r.enemy]));
-  rows.forEach((r, i) => {
-    const y = 36 + i * 42;
-    label(ctx, r.label, 18, y + 13, '#FFFFFF', 12);
-    drawHBar(ctx, 60, y, 180 * r.our / max, '#FF5500');
-    drawHBar(ctx, 250, y, 180 * r.enemy / max, '#4B8EF5');
-    label(ctx, String(r.our), 64 + 180 * r.our / max, y + 13, '#9E9E9E', 11);
-    label(ctx, String(r.enemy), 254 + 180 * r.enemy / max, y + 13, '#9E9E9E', 11);
-  });
-  legend(ctx, [[t('side.our'),'#FF5500'],[t('side.enemy'),'#4B8EF5']]);
+function teamLegend() {
+  return `<div class="chart-legend"><span>${t('side.our')}</span><span class="enemy">${t('side.enemy')}</span></div>`;
+}
+
+function drawGroupedBars(id, rows, {showLegend = true} = {}) {
+  const commonMax = Math.max(1, ...rows.flatMap(r => [r.our,r.enemy]));
+  document.getElementById(id).innerHTML = (showLegend ? teamLegend() : '') + rows.map(r => {
+    // Average metrics have different units. Tank counts share one scale.
+    const max = id === 'chartTypes' ? commonMax : Math.max(1,r.our,r.enemy);
+    return `<div>${esc(r.label)}${chartBar('our',r.our,max,r.suffix)}${chartBar('enemy',r.enemy,max,r.suffix)}</div>`;
+  }).join('');
 }
 
 function drawTopBars(id, rows) {
-  const canvas = document.getElementById(id), ctx = canvas.getContext('2d');
-  clearCanvas(ctx, canvas);
   const max = Math.max(1, ...rows.map(r => r.value));
-  rows.forEach((r, i) => {
-    const y = 28 + i * 25;
-    label(ctx, trimLabel(r.label, 16), 16, y + 12, '#9E9E9E', 11);
-    drawHBar(ctx, 150, y, 300 * r.value / max, r.team === 'our' ? '#FF5500' : '#4B8EF5');
-    label(ctx, r.value.toFixed(2), 456, y + 12, '#FFFFFF', 11);
-  });
+  document.getElementById(id).innerHTML = rows.map(r => `
+    <div><div class="chart-label">${esc(r.label)}<small>${t('side.'+r.team)}</small></div>
+    ${chartBar(r.team,r.value,max)}</div>`).join('');
 }
 
-function clearCanvas(ctx, canvas) {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#1F1F1F';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-}
-function drawBar(ctx, x, base, w, h, color){ ctx.fillStyle=color; ctx.fillRect(x, base - h, w, h); }
-function drawHBar(ctx, x, y, w, color){ ctx.fillStyle=color; ctx.fillRect(x, y, w, 16); }
-function label(ctx, text, x, y, color, size){ ctx.fillStyle=color; ctx.font=`${size}px Inter, sans-serif`; ctx.fillText(text, x, y); }
-function legend(ctx, items){ items.forEach((it,i)=>{ctx.fillStyle=it[1];ctx.fillRect(370+i*68,10,10,10);label(ctx,it[0],384+i*68,19,'#9E9E9E',11);}); }
 function avgNum(arr,k){ return arr.length ? arr.reduce((s,p)=>s+(Number(p[k])||0),0)/arr.length : 0; }
 function sumNum(arr,k){ return arr.reduce((s,p)=>s+(Number(p[k])||0),0); }
 function signed(n){ return `${n>=0?'+':''}${n.toFixed(2)}`; }
-function trimLabel(s,n){ s=String(s||''); return s.length>n ? s.slice(0,n-1)+'...' : s; }
 function topTankType(players){
   const values = ['HT','MT','LT','TD'].map(label => ({label, value:sumNum(players,label)})).sort((a,b)=>b.value-a.value);
   return values[0]?.value ? values[0] : null;
@@ -2483,7 +2361,7 @@ function renderTable(team) {
   const cols    = team==='our' ? COLS_OUR : COLS_ENEMY;
   const ss      = sortState[team];
   const vc      = cols.filter(c=>c.vis);
-  const q       = document.getElementById(team==='our'?'searchOur':'searchEnemy').value.toLowerCase();
+  const q = document.getElementById(team==='our'?'searchOur':'searchEnemy').value.trim().toLowerCase();
   const thEl    = document.getElementById(team==='our'?'thOur':'thEnemy');
   const tbEl    = document.getElementById(team==='our'?'tbOur':'tbEnemy');
   const emEl    = document.getElementById(team==='our'?'emptyOur':'emptyEnemy');
@@ -2494,15 +2372,18 @@ function renderTable(team) {
   const rankMap = {};
   ranked.forEach((p,i) => rankMap[p.account_id] = i+1);
 
-  let rows = data.filter(p => !q || p.nickname.toLowerCase().includes(q));
+  let rows = data.filter(p => !q || String(p.nickname || '').toLowerCase().includes(q));
   rows.sort((a,b) => {
     let av = a[ss.k]??0, bv = b[ss.k]??0;
     if(typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase();}
+    if (av === bv) return 0;
     return ss.a ? (av>bv?1:-1) : (av<bv?1:-1);
   });
 
   thEl.innerHTML = `<tr>${vc.map(c=>`
-    <th class="${ss.k===c.k?'sorted':''}" onclick="doSort('${team}','${c.k}')">
+    <th scope="col" tabindex="0" data-sort="${c.k}" aria-sort="${ss.k===c.k ? (ss.a?'ascending':'descending') : 'none'}"
+        class="${ss.k===c.k?'sorted':''}" onclick="doSort('${team}','${c.k}')"
+        onkeydown="if(event.target===this && (event.key==='Enter'||event.key===' ')){event.preventDefault();this.click()}">
       ${c.k === 'BPR' ? metricHelp(columnLabel(c)) : columnLabel(c)}
     </th>`).join('')}</tr>`;
 
@@ -2521,9 +2402,12 @@ function renderTable(team) {
 }
 
 function doSort(team, k) {
+  const header = document.activeElement;
+  const restoreFocus = header.dataset.sort === k;
   const ss = sortState[team];
   ss.k===k ? ss.a=!ss.a : (ss.k=k, ss.a=false);
   renderTable(team);
+  if (restoreFocus) document.querySelector(`#${team==='our'?'thOur':'thEnemy'} [data-sort="${k}"]`)?.focus();
 }
 
 // â”€â”€ Cell renderer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -2535,10 +2419,8 @@ function cell(c, p, rank) {
       const in2 = String(p.nickname||'?').slice(0,2).toUpperCase();
       return `<div class="player-cell"><div class="avatar">${esc(in2)}</div><span class="pname">${esc(p.nickname)}</span></div>`;
     }
-    case 'bpr': return `<div class="bpr-cell">
-      <div class="bpr-hex ${bprClass(v)}"><svg width="10" height="10" viewBox="0 0 24 24" fill="white"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-      <span class="bpr-v">${v}</span></div>`;
-    case 'tank': return `<span class="tank-tag" title="${esc(v)}">${esc(v)}</span>`;
+    case 'bpr': return bprBadge(v);
+    case 'tank': return `<span class="tank-tag" title="${escAttr(v)}">${esc(v)}</span>`;
     case 'ht': return `<span class="type-n c-ht${!v?' c-zero':''}">${v}</span>`;
     case 'mt': return `<span class="type-n c-mt${!v?' c-zero':''}">${v}</span>`;
     case 'lt': return `<span class="type-n c-lt${!v?' c-zero':''}">${v}</span>`;
@@ -2567,13 +2449,18 @@ function toggleCol(team,k,v){
   if(col){col.vis=v; renderTable(team);}
 }
 function toggleDD(team){
-  document.getElementById(team==='our'?'ddOurMenu':'ddEnemyMenu').classList.toggle('open');
+  const menu = document.getElementById(team==='our'?'ddOurMenu':'ddEnemyMenu');
+  setMenuOpen(menu, !menu.classList.contains('open'));
+}
+function setMenuOpen(menu, open) {
+  menu.classList.toggle('open', open);
+  menu.previousElementSibling.setAttribute('aria-expanded', open);
 }
 document.addEventListener('click', e => {
   ['ddOurWrap','ddEnemyWrap'].forEach(id => {
     const w = document.getElementById(id);
     const m = document.getElementById(id.replace('Wrap','Menu'));
-    if(w && m && !w.contains(e.target)) m.classList.remove('open');
+    if(w && m && !w.contains(e.target)) setMenuOpen(m, false);
   });
 });
 
@@ -2655,7 +2542,8 @@ async function refreshHealth(showPanel=false) {
   } catch(e) {
     pill.className = 'sys-pill err';
     txt.textContent = t('state.offline');
-    document.getElementById('healthPanel').classList.add('show');
+    set('setParser', t('state.unavailable'));
+    set('setPath', t('state.backendUnreachable'));
     setHealthValue('hParser', t('state.unavailable'), false);
     setHealthValue('hTankDb', t('state.unknown'), false);
     set('hUpload', '-');
@@ -2665,14 +2553,19 @@ async function refreshHealth(showPanel=false) {
 
 async function loadSharedReport() {
   const shareId = shareIdFromPath();
-  if (!shareId) return;
+  if (!location.pathname.startsWith('/s/')) return;
+  const errorPanel = document.querySelector('.shared-error');
+  if (!shareId) {
+    errorPanel.hidden = false;
+    return;
+  }
   setVeil(true, t('toast.loadingShared'));
   try {
     const response = await fetch(`${API}/api/share/${shareId}`);
     const json = await response.json();
     if (!response.ok || json.error) {
       toast(json.error || t('toast.sharedUnavailable'), 'err');
-      set('shareStatus', t('share.expired'));
+      errorPanel.hidden = false;
       return;
     }
     applyResults(json.report || {});
@@ -2680,6 +2573,7 @@ async function loadSharedReport() {
     set('shareStatus', tf('share.renewed', {expires}));
     toast(t('toast.sharedLoaded'), 'ok');
   } catch(e) {
+    errorPanel.hidden = false;
     toast(t('toast.cannotLoadShared'), 'err');
   } finally {
     setVeil(false);
@@ -2687,10 +2581,13 @@ async function loadSharedReport() {
 }
 
 async function refreshPublicStats() {
+  if (location.pathname !== '/') return;
   try {
     const response = await fetch(`${API}/api/public-stats`);
+    if (!response.ok) throw new Error();
     const stats = await response.json();
-    animateStat('globalReplays', stats.replays || 0);
+    if (![stats.replays,stats.players,stats.sessions].every(Number.isFinite)) throw new Error();
+    animateStat('globalReplays', stats.replays);
     animateStat('globalPlayers', stats.players || 0);
     animateStat('globalSessions', stats.sessions || 0);
   } catch(e) {
@@ -2713,7 +2610,6 @@ function applyHealth(health, showPanel=false) {
   set('hPath', health.parser || t('state.notFound'));
   set('uploadLimits', tf('upload.limits', {files:health.max_upload_files || 200, mb:health.max_upload_mb || 0}));
   document.querySelectorAll('.local-only').forEach(el => el.style.display = health.public_mode ? 'none' : '');
-  document.querySelectorAll('.page-sub').forEach(el => el.textContent = t('hero.sub'));
   set('setParser', health.checks?.parser ? t('state.ready') : t('state.missing'));
   set('setTankDb', health.checks?.tank_db ? tf('health.tanksLoaded', {count:health.tank_count || 0}) : t('state.missing'));
   set('setUpload', `${health.max_upload_mb || 0} MB`);
@@ -2745,7 +2641,10 @@ async function copySessionSummary() {
 
 // â”€â”€ Clear â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function clearAll() {
+  if (location.pathname.startsWith('/s/')) { location.assign('/analyze'); return; }
+  for (const id of ['tbOur','tbEnemy','chartAverages','chartTypes','chartTopBpr']) set(id, '');
   ourData=[]; enemyData=[];
+  renderOverview();
   document.body.classList.remove('has-session');
   lastSession = {processed:0, discovered:0, errors:[], mode:analysisMode, uploads:0};
   liveSession = emptyLiveSession();
@@ -2765,7 +2664,9 @@ function clearAll() {
   set('shareStatus', t('share.none'));
   document.getElementById('clearBtn').style.display='none';
   document.getElementById('sbOurTeam').classList.add('dim');
+  document.getElementById('sbOurTeam').disabled = true;
   document.getElementById('sbEnemyTeam').classList.add('dim');
+  document.getElementById('sbEnemyTeam').disabled = true;
   ['searchOur','searchEnemy','folderInput'].forEach(id=>document.getElementById(id).value='');
   renderAnalytics();
   switchSection('overview');
@@ -2775,6 +2676,19 @@ function clearAll() {
 function bprAdrSort(arr) {
   return arr.sort((a,b) => b.BPR!==a.BPR ? b.BPR-a.BPR : b.ADR-a.ADR);
 }
+function bprBadge(value) {
+  if (value == null || value === '' || !Number.isFinite(Number(value))) return '&mdash;';
+  const score = Number(value).toFixed(2);
+  const band = bprClass(Number(score));
+  const label = t('bpr.' + band);
+  return `<span class="bpr-cell" title="${escAttr(label)}">
+    <span class="bpr-hex ${band}" role="img" aria-label="${escAttr(label)}">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="white" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </span>
+    <span class="bpr-v">${score}</span>
+  </span>`;
+}
+
 function bprClass(v) { return v>=1.1?'elite':v>=0.9?'high':v>=0.7?'mid':'low'; }
 function avgF(arr,k){ return arr.length?(arr.reduce((s,p)=>s+(p[k]||0),0)/arr.length).toFixed(2):'-'; }
 function round2(n){ return Math.round((Number(n) || 0) * 100) / 100; }
@@ -2785,7 +2699,7 @@ function animateStat(id, target) {
   const end = Math.max(0, Number(target) || 0);
   const start = Number(el.dataset.value || 0);
   el.dataset.value = String(end);
-  if (start === end) {
+  if (start === end || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     el.textContent = compactInt(end);
     return;
   }
@@ -2819,6 +2733,7 @@ function toast(msg, type='inf') {
   setTimeout(()=>el.remove(),3800);
 }
 </script>
+<script src="/static/home.js"></script>
 </body>
 </html>
 

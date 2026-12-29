@@ -1,0 +1,16 @@
+[Unit]
+Description=BlitzScrim Clan Wars Discord bot
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/blitzscrim-bot/current
+ExecStart=%h/.local/share/blitzscrim-bot/current/node-bin --max-old-space-size=256 index.js
+Environment=NODE_ENV=production
+Environment=WAIT_FOR_BLITZSCRIM=1
+UMask=0077
+NoNewPrivileges=true
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target

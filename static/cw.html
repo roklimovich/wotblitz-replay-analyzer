@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Clan Wars · BlitzScrim</title>
+<link rel="icon" href="/static/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121212;color:#fafafa;font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:#1b1b1b;border-bottom:1px solid #333}
+.bar,nav,.line,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar{min-height:64px;padding:12px 0}
+.logo{margin-right:auto;display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+.cw-heading{background:#1f1f1f;border:1px solid #313131;border-radius:var(--frame-radius);padding:clamp(16px,2vw,28px);margin-bottom:var(--frame-gap)}
+h1{font-size:clamp(22px,2.4vw,32px);letter-spacing:-.03em;line-height:1.2;margin:0 0 20px}
+h2{font-size:21px;letter-spacing:-.025em;margin:0 0 18px}
+nav{border-bottom:1px solid #373737;gap:24px;margin-bottom:26px}
+nav a{padding:10px 0;border-bottom:3px solid transparent;color:#bababa}
+[aria-current]{color:white;border-color:#ff5500}
+button,input,textarea,select{background:#282828;color:inherit;border:1px solid #474747;border-radius:7px;padding:10px 13px;font:inherit}
+button,summary{cursor:pointer;font-weight:600}
+button:hover{border-color:#ff7738}
+button.primary{border-radius:999px;color:#141414;background:#ff6925;border-color:transparent}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #ff915c;outline-offset:3px}
+section,details{border:1px solid #353535;background:#1d1d1d;padding:22px;border-radius:18px;margin-bottom:20px;min-width:0}
+form,.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.columns{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+form{margin-top:20px}
+label,input,textarea,select{display:block;width:100%}
+input,textarea,select{margin-top:6px;background:#141414}
+.full{grid-column:1/-1}
+p,small,footer,li,label{color:#bdbdbd}
+p{margin:6px 0 12px;overflow-wrap:anywhere}
+code{color:#ff915c}
+.line{justify-content:space-between;padding:15px 0;border-top:1px solid #353535}
+.line b,td{font-variant-numeric:tabular-nums}
+.line b{font-size:18px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{text-align:right;border-bottom:1px solid #353535;padding:12px 10px}
+th{color:#bdbdbd;font-weight:500;font-size:13px}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+tr:last-child td{border:0}
+tbody tr:hover{background:#242424}
+li{margin:12px 0}
+#notice{color:#ffa87e}
+footer{padding:25px 0 50px}
+@media(max-width:780px){.columns,form{grid-template-columns:1fr;gap:0}label{margin-bottom:15px}section,details{padding:16px}nav{gap:14px;font-size:14px}.bar{gap:10px;font-size:14px}.line{gap:9px}}
+main nav{margin:0;gap:4px;padding:4px;background:#151515;border:1px solid #333;border-radius:24px;width:fit-content}
+main nav a{padding:9px 16px;border:0;border-radius:22px;font-size:14px}
+main nav a[aria-current]{background:#313131}
+main nav a:hover{background:#282828;text-decoration:none}
+@media(max-width:480px){main nav{width:100%;justify-content:space-between;gap:0}main nav a{padding:10px 4px;font-size:12px}}
+.cw-heading{flex-wrap:wrap}
+main nav{max-width:100%;border-radius:18px}
+main nav a[hidden]{display:none}
+input,select,textarea,label,form,.line>div{min-width:0;max-width:100%}
+.players,.inline{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.player,.badge{font-size:13px;border-radius:8px;background:#303030;padding:5px 9px;color:#ddd}
+.badge{display:inline-block;text-transform:capitalize}
+.ready,.verified,.booked{color:#8ce5b3;background:#21342b}
+.pending,.contact{color:#ff945d}
+.when{color:white;font-weight:500;margin-bottom:2px}
+.offer{padding:10px;background:#262626;border-radius:10px;margin-bottom:10px}
+article+article{border-top:1px solid #393939}
+article .line,section>.line:first-child{border:0}
+article .line{padding:20px 0}
+.inline{align-items:center;margin:0}
+.inline select{width:auto;margin:0}
+#filters{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;border-bottom:1px solid #383838;padding-bottom:18px;margin-bottom:10px}
+#notice:not(:empty){padding:12px;background:#30261f;border-radius:10px}
+#found button{margin:8px 8px 0 0}
+section{overflow-wrap:anywhere}
+details:last-child{margin-bottom:0}
+@media(max-width:600px){main nav{justify-content:flex-start;gap:4px}main nav a{padding:8px 10px}#filters{grid-template-columns:1fr}#filters label{margin:0}.actions{gap:9px}}
+.booking{display:grid;gap:12px;padding:0 0 18px}
+.booking details{margin:0;padding:14px;border-radius:12px;background:#191919}
+.booking .actions{overflow-wrap:anywhere}
+</style>
+<script defer src="/static/cw-teams.js"></script>
+<script defer src="/static/cw.js"></script>
+<link rel="stylesheet" href="/static/navigation.css">
+<script defer src="/static/navigation.js"></script>
+</head>
+<body>
+<header class="topnav" role="navigation" aria-label="Main">
+  <a class="wordmark" href="/"><img src="/static/favicon.svg" width="32" height="32" alt="">PERFORMANCE STATS</a>
+  <div class="nav-tabs">
+    <a class="nav-tab" id="navHome" href="/" data-i18n="nav.home">Home</a>
+    <a class="nav-tab" id="navAnalyze" href="/analyze" data-i18n="nav.analyze">Analyze</a>
+    <a class="nav-tab" href="/clan-wars/training" aria-current="page">Clan Wars</a>
+    <a class="nav-tab" href="/bpr">BPR 2.0</a>
+  </div>
+  <div class="nav-right"><button class="nav-cta" id="auth">Sign in</button></div>
+</header>
+
+<main class="cw-layout">
+<div class="cw-heading">
+<h1>Clan Wars</h1>
+<nav aria-label="Clan Wars">
+<a href="/clan-wars/training">Find training</a>
+<a href="/clan-wars/teams">Teams</a>
+<a href="/clan-wars/my">My team</a>
+<a href="/clan-wars/admin" hidden>Admin</a>
+<a href="/clan-wars/leaderboard">Leaderboard</a>
+<a href="/clan-wars/submit">Results</a>
+</nav>
+</div>
+<p id="notice" role="status"></p>
+<div id="content">Loading…</div>
+<footer>BlitzScrim · <a href="/privacy">Privacy</a></footer>
+</main>
+</body></html>

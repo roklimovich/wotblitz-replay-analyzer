@@ -2,6 +2,21 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+
+@contextmanager
+def temporary_upload(upload, root):
+    root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="session_", dir=root) as folder:
+        path = Path(folder) / "battle.wotbreplay"
+        try:
+            upload.save(path)
+        finally:
+            upload.close()
+        yield str(path)
 
 
 class ReplayParser:
@@ -22,6 +37,8 @@ class ReplayParser:
                 [self.executable, "battle-results", file_path],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=60,
             )
         except FileNotFoundError:

@@ -5,3 +5,6 @@ __pycache__/
 output/
 *.xlsx
 *.wotbreplay
+bot/
+data/
+.venv/

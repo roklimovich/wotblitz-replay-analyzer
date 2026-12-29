@@ -12,8 +12,9 @@ from flask_cors import CORS
 
 from excel_export import send_stats_workbook
 from excel_import import parse_team_database
-from replay_parser import ReplayParser
-from stats import process_replay_folder
+from cw import cw
+from replay_parser import ReplayParser, temporary_upload
+from stats import process_replay_folder, process_replays
 from usage_stats import UsageStats
 
 
@@ -51,6 +52,11 @@ if TANK_DB_FILE.exists():
             }
         else:
             tank_db = {int(key): value for key, value in raw_tank_db.items()}
+
+
+app.config.update(CW_DATABASE_URL=os.getenv("CW_DATABASE_URL"), CW_BOT_SECRET=os.getenv("CW_BOT_SECRET"),
+                  CW_PARSER=parser, CW_TANKS=tank_db, CW_UPLOAD_ROOT=UPLOAD_TMP_ROOT)
+app.register_blueprint(cw)
 
 
 @app.route("/")
@@ -129,6 +135,8 @@ def upload():
         return parser_missing_response()
 
     cleanup_upload_storage()
+    if UPLOAD_TMP_ROOT.exists() and sum(1 for _ in UPLOAD_TMP_ROOT.glob("session_*")) >= MAX_TEMP_UPLOAD_DIRS:
+        return jsonify(error="Upload capacity reached. Try again shortly."), 503
     files = request.files.getlist("files")
     if not files:
         return jsonify({"error": "No files uploaded"}), 400
@@ -138,17 +146,13 @@ def upload():
     if invalid_files:
         return jsonify({"error": "Only .wotbreplay files are accepted."}), 400
 
-    UPLOAD_TMP_ROOT.mkdir(parents=True, exist_ok=True)
-    tmp_dir = tempfile.mkdtemp(prefix="session_", dir=UPLOAD_TMP_ROOT)
-    try:
-        saved = save_replay_uploads(files, tmp_dir)
-        if saved == 0:
-            return jsonify({"error": "No .wotbreplay files found in upload"}), 400
-        result = process_replay_folder(tmp_dir, parser, tank_db)
-        usage_stats.add_session(result)
-        return jsonify(result)
-    finally:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
+    def read(file):
+        with temporary_upload(file, UPLOAD_TMP_ROOT) as path:
+            return parser.battle_results(path)
+
+    result = process_replays(((file.filename, file) for file in files), read, tank_db)
+    usage_stats.add_session(result)
+    return jsonify(result)
 
 
 @app.route("/api/session/close", methods=["POST"])
@@ -250,17 +254,6 @@ def get_share(share_id):
     return jsonify(payload)
 
 
-def save_replay_uploads(files, target_dir):
-    saved = 0
-    for uploaded_file in files:
-        if not is_replay_file(uploaded_file.filename):
-            continue
-        file_name = os.path.basename(uploaded_file.filename)
-        uploaded_file.save(os.path.join(target_dir, file_name))
-        saved += 1
-    return saved
-
-
 def is_replay_file(file_name):
     return file_name.lower().endswith(".wotbreplay")
 
@@ -274,21 +267,13 @@ def cleanup_upload_storage(max_age_seconds=UPLOAD_TTL_SECONDS):
         return
 
     now = time.time()
-    sessions = []
     for path in UPLOAD_TMP_ROOT.iterdir():
         if not path.is_dir():
             continue
         age = now - path.stat().st_mtime
-        sessions.append((path.stat().st_mtime, path))
         if age >= max_age_seconds:
             shutil.rmtree(path, ignore_errors=True)
 
-    remaining = [item for item in sessions if item[1].exists()]
-    if len(remaining) <= MAX_TEMP_UPLOAD_DIRS:
-        return
-
-    for _, path in sorted(remaining)[:len(remaining) - MAX_TEMP_UPLOAD_DIRS]:
-        shutil.rmtree(path, ignore_errors=True)
 
 
 def valid_share_id(share_id):

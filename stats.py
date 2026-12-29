@@ -91,19 +91,26 @@ def bpr_adr_sort(rows):
 
 
 def process_replay_folder(folder_path, parser, tank_db):
+    files = ((name, os.path.join(folder_path, name)) for name in sorted(os.listdir(folder_path))
+             if name.endswith(".wotbreplay"))
+    return process_replays(files, parser.battle_results, tank_db)
+
+
+def process_replays(files, read, tank_db):
     our_players = defaultdict(make_player_store)
     enemy_players = defaultdict(make_player_store)
     errors = []
     processed = 0
     discovered = 0
 
-    for file_name in sorted(os.listdir(folder_path)):
-        if not file_name.endswith(".wotbreplay"):
-            continue
-
+    for file_name, source in files:
         discovered += 1
-        full_path = os.path.join(folder_path, file_name)
-        data, error = parser.battle_results(full_path)
+        try:
+            data, error = read(source)
+        except Exception as exc:
+            # A malformed or unsupported replay must not abort the whole batch.
+            errors.append({"file": file_name, "reason": str(exc) or type(exc).__name__})
+            continue
         if error:
             errors.append({"file": file_name, "reason": error})
             continue

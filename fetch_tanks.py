@@ -2,24 +2,22 @@ import json
 import os
 
 import requests
+from wg_regions import enabled_regions, endpoint
 from dotenv import load_dotenv
 
 load_dotenv()
 
 APP_ID = os.getenv("WG_APP_ID")
-REGION = os.getenv("WG_REGION", "com")  # com | eu | ru | asia
-
-BASE_URL = f"https://api.wotblitz.{REGION}/wotb/encyclopedia/vehicles/"
 FALLBACK_URL = "https://raw.githubusercontent.com/Jylpah/blitz-tools/master/tanks.json"
 
 
-def load_from_wargaming():
+def load_from_wargaming(region):
     vehicles = {}
     page_no = 1
 
     while True:
         response = requests.get(
-            BASE_URL,
+            endpoint(region, "encyclopedia/vehicles"),
             params={
                 "application_id": APP_ID,
                 "fields": "tank_id,name,type",
@@ -60,7 +58,10 @@ def normalize_tanks(vehicles):
 
 
 if APP_ID:
-    tank_db = load_from_wargaming()
+    tank_db = {}
+    for region in enabled_regions():
+        for tank_id, info in load_from_wargaming(region).items():
+            tank_db.setdefault(tank_id, info)
     source = "Wargaming API"
 else:
     print("WG_APP_ID is not set; using public fallback tank list.")

@@ -16,14 +16,32 @@ a{color:var(--or);text-decoration:none;font-weight:600}
 .mark{width:30px;height:30px;background:var(--or);clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);display:flex;align-items:center;justify-content:center}
 h1{font-size:30px;margin:0 0 10px}p{color:var(--tx2)}section{background:var(--sf);border:1px solid var(--br);border-radius:6px;padding:18px;margin:16px 0}
 h2{font-size:15px;margin:0 0 8px}.back{display:inline-flex;margin-top:18px}
+body{color-scheme:dark;font:16px/1.65 Inter,-apple-system,"Segoe UI",sans-serif}
+main,main.wrap{max-width:880px;padding:32px clamp(16px,4vw,36px) 56px;margin:auto}
+main .logo{font-size:18px;min-height:44px;margin-bottom:26px}
+h1{font-size:clamp(30px,5vw,40px);line-height:1.15;letter-spacing:-.035em}
+h2{font-size:19px;line-height:1.35}
+section:not(.section),.card,.metric{border-radius:18px}
+section>p:last-child,.card>p:last-child{margin-bottom:0}
+a:focus-visible{outline:2px solid var(--or);outline-offset:4px}
+.back{display:inline-flex;align-items:center;min-height:44px}
+.back:hover{text-decoration:underline}
 </style>
+<link rel="stylesheet" href="/static/navigation.css">
+<script defer src="/static/navigation.js"></script>
 </head>
 <body>
+<header class="topnav" role="navigation" aria-label="Main">
+  <a class="wordmark" href="/"><img src="/static/favicon.svg" width="32" height="32" alt="">PERFORMANCE STATS</a>
+  <div class="nav-tabs">
+    <a class="nav-tab" id="navHome" href="/" data-i18n="nav.home">Home</a>
+    <a class="nav-tab" id="navAnalyze" href="/analyze" data-i18n="nav.analyze">Analyze</a>
+    <a class="nav-tab" href="/clan-wars/training">Clan Wars</a>
+    <a class="nav-tab" href="/bpr">BPR 2.0</a>
+  </div>
+  <div class="nav-right"><a class="nav-cta open-analyzer" href="/analyze"><span data-i18n="hero.open">Open analyzer</span></a></div>
+</header>
 <main>
-  <a class="logo" href="/">
-    <span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-    <strong>BlitzScrim</strong>
-  </a>
   <h1>Privacy</h1>
   <p>BlitzScrim analyzes World of Tanks Blitz replay files to generate session statistics.</p>
   <section>
@@ -32,7 +50,17 @@ h2{font-size:15px;margin:0 0 8px}.back{display:inline-flex;margin-top:18px}
   </section>
   <section>
     <h2>Stored data</h2>
-    <p>The service does not intentionally store replay files, player lists, exports, or generated summaries after the request is finished.</p>
+    <p>The server keeps aggregate counts of analyzed sessions, replays and players. Your browser can save your language, individual session statistics and imported team data on this device.</p>
+  </section>
+  <section>
+    <h2>Clan Wars</h2>
+    <p>Discord sends replay attachments to BlitzScrim for parsing. The server deletes the uploaded files after each attempt. Discord manages the original attachments separately.</p>
+    <p>Unconfirmed battle data expires after three hours and is purged on bot polling. Confirmed results keep the parsed battle data, account IDs, player names and statistics in PostgreSQL. Clan standings, match history and player statistics are public. The submitter can withdraw a result within 24 hours.</p>
+    <p>We use Discord IDs to sign you in, link game accounts, manage requests and deliver notifications. Training posts are public. Signed-in users can contact posters and captains through Discord. Verified rosters display game account IDs and starter or substitute positions publicly. We retain the booked lineup to review match eligibility. Wargaming receives your search term and selected region when you use nickname search.</p>
+  </section>
+  <section>
+    <h2>Shared reports</h2>
+    <p>Creating a share link saves a report on the server, including player names, team statistics and any processing errors. Anyone with the link can view the report. Each successful visit restarts the selected expiration period of 24 hours, 3 days or 7 days.</p>
   </section>
   <section>
     <h2>Processing</h2>
@@ -42,7 +70,7 @@ h2{font-size:15px;margin:0 0 8px}.back{display:inline-flex;margin-top:18px}
     <h2>Limits</h2>
     <p>Uploads are limited by file count, total request size, temporary session count, and temporary storage lifetime to keep the public service stable. When the analyzer page is closed, the browser also notifies the server so stale temporary storage can be cleaned.</p>
   </section>
-  <a class="back" href="/">Back to analyzer</a>
+  <a class="back" href="/analyze">← Back to analyzer</a>
 </main>
 </body>
 </html>

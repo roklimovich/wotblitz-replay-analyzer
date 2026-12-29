@@ -1,0 +1,16 @@
+{
+  "name": "cw-trainings-bot",
+  "version": "1.0.0",
+  "description": "Blitz League Clan Wars training bot: replay submission by DM, training announcements and result feed.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "register": "node register-commands.js",
+    "test": "node test.js && node --test contract.test.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.0",
+    "dotenv": "^16.4.5"
+  },
+  "engines": { "node": ">=18" }
+}
