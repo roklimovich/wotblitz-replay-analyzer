@@ -12,7 +12,7 @@ function createSite({ siteUrl, secret, fetchImpl = fetch }) {
   const post = (path, data) => json(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 
   return {
-    code: (discordId) => post('/api/cw-bot/code', { discordId }),
+    code: (discordId, username) => post('/api/cw-bot/code', { discordId, username }),
     whoami: (discordId) => post('/api/cw-bot/whoami', { discordId }),
     trainings: (discordId) => post('/api/cw-bot/trainings', { discordId }),
     report: (data) => post('/api/cw-bot/report', data),

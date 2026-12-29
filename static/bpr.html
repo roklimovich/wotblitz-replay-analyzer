@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta name="description" content="How the BlitzScrim BPR 2.0 replay-performance rating is calculated and interpreted."/>
-<title>BPR 2.0 guide · BlitzScrim</title>
+<title data-fr='Guide BPR 2.0 · BlitzScrim' data-ru='Руководство по BPR 2.0 · BlitzScrim'>BPR 2.0 guide · BlitzScrim</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Inter,Arial,sans-serif}.wrap{max-width:920px;margin:0 auto;padding:38px 20px 56px}.logo{display:flex;align-items:center;gap:10px;width:max-content;margin-bottom:34px;color:var(--tx);font-weight:800;text-decoration:none}.mark{width:30px;height:30px;background:var(--or);clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);display:grid;place-items:center}h1{font-size:34px;line-height:1.15;margin:0 0 12px}h2{font-size:20px;margin:0 0 10px}h3{font-size:15px;margin:0 0 6px}p{margin:0 0 14px;color:var(--tx2)}.lead{font-size:17px}.accent{color:var(--or);font-weight:700}.section{margin-top:28px}.card{background:var(--sf);border:1px solid var(--br);border-radius:8px;padding:20px;margin-top:14px}.formula{overflow-x:auto;background:#101010;border:1px solid var(--br);border-radius:6px;padding:16px;color:#f1f1f1;font:14px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.metric{padding:16px;background:var(--sf2);border:1px solid var(--br);border-radius:6px}.metric p:last-child{margin-bottom:0}.bands{width:100%;border-collapse:collapse;margin-top:10px}.bands th,.bands td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--br)}.bands th{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--tx3)}.bands tr:last-child td{border-bottom:0}.badge{display:inline-block;min-width:48px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;text-align:center;color:#111}.elite{background:var(--or);color:#fff}.high{background:var(--bl);color:#fff}.mid{background:var(--yw)}.low{background:#777;color:#fff}ul{margin:8px 0 0;padding-left:20px;color:var(--tx2)}li{margin:5px 0}.note{border-left:3px solid var(--or);padding:12px 14px;background:rgba(255,85,0,.08);border-radius:0 6px 6px 0}@media(max-width:620px){.wrap{padding:28px 16px 44px}h1{font-size:29px}.grid{grid-template-columns:1fr}.card{padding:16px}.formula{font-size:12px;padding:12px}}
 body .topnav{position:sticky;top:var(--frame-gap)}
 body{color-scheme:dark;font:16px/1.65 Inter,-apple-system,"Segoe UI",sans-serif}
-main.wrap{max-width:1040px;padding:clamp(10px,2vw,24px) clamp(16px,4vw,36px) 56px;margin:auto}
+main.wrap{max-width:1040px;padding:clamp(10px,2vw,24px) clamp(16px,4vw,36px) 36px;margin:auto}
 main .logo{font-size:18px;min-height:44px;margin-bottom:26px}
 h1{font-size:clamp(30px,5vw,40px);line-height:1.15;letter-spacing:-.035em}
 h2{font-size:19px;line-height:1.35}
@@ -34,6 +34,7 @@ a:focus-visible{outline:2px solid var(--or);outline-offset:4px}
 }
 </style>
 <link rel="stylesheet" href="/static/navigation.css">
+<script defer src="/static/site-language.js"></script>
 <script defer src="/static/navigation.js"></script>
 </head>
 <body>
@@ -44,67 +45,68 @@ a:focus-visible{outline:2px solid var(--or);outline-offset:4px}
     <a class="nav-tab" id="navAnalyze" href="/analyze" data-i18n="nav.analyze">Analyze</a>
     <a class="nav-tab" href="/clan-wars/training">Clan Wars</a>
     <a class="nav-tab" href="/bpr" aria-current="page">BPR 2.0</a>
+    <a class="nav-tab" href="/privacy">Privacy</a>
   </div>
-  <div class="nav-right"><a class="nav-cta open-analyzer" href="/analyze"><span data-i18n="hero.open">Open analyzer</span></a></div>
+  <div class="nav-right"><select class="lang-select" id="langSelect" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ru">RU</option></select><a class="nav-cta open-analyzer" href="/analyze"><span data-i18n="hero.open">Open analyzer</span></a></div>
 </header>
 <main class="wrap">
-  <h1>How BPR 2.0 works</h1>
-  <p class="lead">BPR 2.0 is a <span class="accent">replay performance rating</span>. It combines damage impact, accuracy, support and Supremacy-mode contribution into one number, so players can be compared within the analyzed replay session.</p>
+  <h1 data-fr='Comment fonctionne le BPR 2.0' data-ru='Как работает BPR 2.0'>How BPR 2.0 works</h1>
+  <p class="lead" data-fr='Le BPR 2.0 est une <span class="accent">note de performance basée sur les replays</span>. Il combine dégâts, précision, soutien et contribution en mode Suprématie pour comparer les joueurs d’une même session.' data-ru='BPR 2.0 — <span class="accent">рейтинг эффективности по реплеям</span>. Он объединяет урон, точность, поддержку и вклад в режиме «Превосходство», чтобы сравнивать игроков в рамках одной сессии.'>BPR 2.0 is a <span class="accent">replay performance rating</span>. It combines damage impact, accuracy, support and Supremacy-mode contribution into one number, so players can be compared within the analyzed replay session.</p>
 
   <section class="section">
-    <h2>Reading your BPR value</h2>
+    <h2 data-fr='Interpréter son BPR' data-ru='Как читать BPR'>Reading your BPR value</h2>
     <div class="card">
-      <p>A higher BPR means a stronger overall contribution in the selected replays. The analyzer uses these display bands:</p>
+      <p data-fr='Plus le BPR est élevé, plus la contribution globale du joueur est importante. L’analyseur distingue les niveaux suivants.' data-ru='Чем выше BPR, тем больше общий вклад игрока в выбранных боях. В анализаторе используются следующие уровни.'>A higher BPR means a stronger overall contribution in the selected replays. The analyzer uses these display bands:</p>
       <table class="bands">
-        <thead><tr><th>BPR 2.0</th><th>Band</th><th>What it means</th></tr></thead>
+        <thead><tr><th>BPR 2.0</th><th data-fr='Niveau' data-ru='Уровень'>Band</th><th data-fr='Interprétation' data-ru='Значение'>What it means</th></tr></thead>
         <tbody>
-          <tr><td>1.10 and above</td><td><span class="badge elite">Elite</span></td><td>Excellent overall impact in this session.</td></tr>
-          <tr><td>0.90–1.09</td><td><span class="badge high">High</span></td><td>Strong contribution; above the solid baseline.</td></tr>
-          <tr><td>0.70–0.89</td><td><span class="badge mid">Mid</span></td><td>Useful contribution, with room to improve one or more areas.</td></tr>
-          <tr><td>Below 0.70</td><td><span class="badge low">Low</span></td><td>Lower session impact according to the inputs below.</td></tr>
+          <tr><td data-fr='1,10 ou plus' data-ru='От 1,10'>1.10 and above</td><td><span data-fr='Élite' data-ru='Элита' class="badge elite">Elite</span></td><td data-fr='Excellente contribution sur cette session.' data-ru='Отличный вклад в этой сессии.'>Excellent overall impact in this session.</td></tr>
+          <tr><td data-fr='0,90–1,09' data-ru='0,90–1,09'>0.90–1.09</td><td><span data-fr='Élevé' data-ru='Высокий' class="badge high">High</span></td><td data-fr='Forte contribution, supérieure au niveau de référence.' data-ru='Сильный результат выше базового уровня.'>Strong contribution; above the solid baseline.</td></tr>
+          <tr><td data-fr='0,70–0,89' data-ru='0,70–0,89'>0.70–0.89</td><td><span data-fr='Moyen' data-ru='Средний' class="badge mid">Mid</span></td><td data-fr='Contribution utile, avec des possibilités de progression.' data-ru='Полезный вклад, но некоторые показатели можно улучшить.'>Useful contribution, with room to improve one or more areas.</td></tr>
+          <tr><td data-fr='Moins de 0,70' data-ru='Ниже 0,70'>Below 0.70</td><td><span data-fr='Faible' data-ru='Низкий' class="badge low">Low</span></td><td data-fr='Contribution limitée selon les indicateurs ci-dessous.' data-ru='Меньший вклад по показателям ниже.'>Lower session impact according to the inputs below.</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section class="section">
-    <h2>The four parts of the rating</h2>
+    <h2 data-fr='Les quatre composantes du BPR' data-ru='Четыре компонента рейтинга'>The four parts of the rating</h2>
     <div class="grid">
-      <article class="metric"><h3>Firepower</h3><p>Built from <b>ADR</b> (average damage) and <b>KPR</b> (kills per battle). Damage is the main driver; kills add a smaller bonus.</p></article>
-      <article class="metric"><h3>AIM</h3><p>Built from hit accuracy (<b>AccH</b>) and penetration accuracy (<b>AccP</b>). Accurate, penetrating shots raise it.</p></article>
-      <article class="metric"><h3>Support</h3><p>Built from <b>DE</b> (enemies damaged), assist damage and blocked damage. All three help, so a rounded contribution is rewarded.</p></article>
-      <article class="metric"><h3>Supremacy</h3><p>Built from average Supremacy points earned and seized. It matters when the replay mode provides those objective points.</p></article>
+      <article class="metric"><h3 data-fr='Puissance de feu' data-ru='Огневая мощь'>Firepower</h3><p data-fr='Basée sur les dégâts moyens (<b>ADR</b>) et les destructions par bataille (<b>KPR</b>). Les dégâts prédominent, les destructions apportent un bonus.' data-ru='Основу составляет средний урон (<b>ADR</b>). Уничтоженные за бой противники (<b>KPR</b>) дают дополнительный бонус.'>Built from <b>ADR</b> (average damage) and <b>KPR</b> (kills per battle). Damage is the main driver; kills add a smaller bonus.</p></article>
+      <article class="metric"><h3 data-fr='Précision' data-ru='Точность'>AIM</h3><p data-fr='Les taux de touches (<b>AccH</b>) et de pénétration (<b>AccP</b>) augmentent la note.' data-ru='Учитываются доля попаданий (<b>AccH</b>) и доля пробитий (<b>AccP</b>). Точные выстрелы с пробитием повышают оценку.'>Built from hit accuracy (<b>AccH</b>) and penetration accuracy (<b>AccP</b>). Accurate, penetrating shots raise it.</p></article>
+      <article class="metric"><h3 data-fr='Soutien' data-ru='Поддержка'>Support</h3><p data-fr='Combine les ennemis endommagés (<b>DE</b>), les dégâts avec assistance et les dégâts bloqués. Chaque élément compte.' data-ru='Учитываются число противников, которым нанесён урон (<b>DE</b>), урон с вашей помощью и заблокированный урон.'>Built from <b>DE</b> (enemies damaged), assist damage and blocked damage. All three help, so a rounded contribution is rewarded.</p></article>
+      <article class="metric"><h3 data-fr='Suprématie' data-ru='Превосходство'>Supremacy</h3><p data-fr='Prend en compte les points de Suprématie gagnés et retirés en moyenne quand le mode de jeu les fournit.' data-ru='Учитываются средние значения заработанных и отнятых очков, если режим боя их предусматривает.'>Built from average Supremacy points earned and seized. It matters when the replay mode provides those objective points.</p></article>
     </div>
   </section>
 
   <section class="section">
-    <h2>Why firepower matters most</h2>
+    <h2 data-fr='Pourquoi la puissance de feu prédomine' data-ru='Почему огневая мощь важнее всего'>Why firepower matters most</h2>
     <div class="card">
-      <p>BPR does not simply average the four sub-ratings. Before the final scaling, its weights are <span class="accent">17 for Firepower</span>, 3 for AIM, 2 for Support and 3 for Supremacy. In practice, consistent damage and finishing power have the greatest effect; the other categories distinguish how efficiently and helpfully that damage was delivered.</p>
+      <p data-fr='Le BPR utilise une moyenne pondérée avant la mise à l’échelle. Le poids est de <span class="accent">17 pour la puissance de feu</span>, 3 pour la précision, 2 pour le soutien et 3 pour la Suprématie. Les dégâts réguliers et les destructions dominent. Les autres critères reflètent l’efficacité et l’aide apportée à l’équipe.' data-ru='До масштабирования у каждого компонента свой вес. У <span class="accent">огневой мощи он равен 17</span>, у точности — 3, у поддержки — 2, у превосходства — 3. Сильнее всего влияют стабильный урон и уничтожение противников. Остальные показатели отражают эффективность и помощь команде.'>BPR does not simply average the four sub-ratings. Before the final scaling, its weights are <span class="accent">17 for Firepower</span>, 3 for AIM, 2 for Support and 3 for Supremacy. In practice, consistent damage and finishing power have the greatest effect; the other categories distinguish how efficiently and helpfully that damage was delivered.</p>
       <div class="formula">BPR 2.0 = (1 / 76) ×
           [(17 × Firepower + 3 × AIM + 2 × Support + 3 × Supremacy) / 25]</div>
     </div>
   </section>
 
   <section class="section">
-    <h2>Calculation details</h2>
+    <h2 data-fr='Détail du calcul' data-ru='Подробности расчёта'>Calculation details</h2>
     <div class="card">
-      <p>All inputs are averages per battle, except the accuracy values, which are calculated from total shots, hits and penetrations across the session.</p>
+      <p data-fr='Toutes les valeurs sont des moyennes par bataille, sauf la précision, calculée sur l’ensemble des tirs, touches et pénétrations de la session.' data-ru='Все показатели усредняются за бой, кроме точности. Она рассчитывается по суммарному числу выстрелов, попаданий и пробитий за сессию.'>All inputs are averages per battle, except the accuracy values, which are calculated from total shots, hits and penetrations across the session.</p>
       <div class="formula">Firepower = [(100 + ADR) × (1 + KPR)^(1/7) − 777] / 20
 AIM       = [(1 + AccH) × (1 + AccP) − 0.9] / 0.029
 Support   = [(1 + DE)² × (200 + Assist)² × (400 + Blocked)]^(1/3) / 19
 Supremacy = √(40 + iPoints + sPoints) / 0.13</div>
       <ul>
-        <li><b>AccH</b> and <b>AccP</b> are proportions in the formula (for example, 75% is 0.75), even though the table displays them as percentages.</li>
-        <li><b>iPoints</b> is net objective points earned: earned points minus points seized. <b>sPoints</b> is points seized.</li>
-        <li>The formula is applied to the session totals after they are converted to per-battle averages. More replays make the result more representative.</li>
+        <li data-fr='<b>AccH</b> et <b>AccP</b> sont des proportions dans la formule (75 % vaut 0,75) et des pourcentages dans le tableau.' data-ru='В формуле <b>AccH</b> и <b>AccP</b> выражены долями (75 % = 0,75), а в таблице — процентами.'><b>AccH</b> and <b>AccP</b> are proportions in the formula (for example, 75% is 0.75), even though the table displays them as percentages.</li>
+        <li data-fr='<b>iPoints</b> correspond aux points gagnés moins les points retirés. <b>sPoints</b> désigne les points retirés.' data-ru='<b>iPoints</b> — заработанные очки за вычетом отнятых. <b>sPoints</b> — отнятые очки.'><b>iPoints</b> is net objective points earned: earned points minus points seized. <b>sPoints</b> is points seized.</li>
+        <li data-fr='La formule s’applique aux moyennes par bataille calculées sur la session. Plus il y a de replays, plus le résultat est représentatif.' data-ru='Формула применяется к средним за бой по всей сессии. Чем больше реплеев, тем показательнее результат.'>The formula is applied to the session totals after they are converted to per-battle averages. More replays make the result more representative.</li>
       </ul>
     </div>
   </section>
 
   <section class="section">
-    <h2>Use BPR fairly</h2>
-    <p class="note">BPR is best used to compare players in the same analyzed session, not as an absolute measure across every tank, tier, map or game mode. It describes measurable replay contribution, not every good decision a player makes.</p>
+    <h2 data-fr='Bien utiliser le BPR' data-ru='Как корректно сравнивать BPR'>Use BPR fairly</h2>
+    <p class="note" data-fr='Comparez les joueurs d’une même session. Le BPR n’est pas une mesure absolue pour tous les chars, niveaux, cartes et modes. Il mesure la contribution visible dans les replays et ne reflète pas toutes les bonnes décisions.' data-ru='Сравнивайте игроков одной сессии. BPR нельзя считать универсальной мерой для всех танков, уровней, карт и режимов. Рейтинг учитывает измеримый вклад в боях и не отражает каждое удачное решение.'>BPR is best used to compare players in the same analyzed session, not as an absolute measure across every tank, tier, map or game mode. It describes measurable replay contribution, not every good decision a player makes.</p>
   </section>
 </main>
 </body>

@@ -1,3 +1,4 @@
+const translate = require('./locale');
 require('dotenv').config();
 const { Client, GatewayIntentBits, Partials, Events } = require('discord.js');
 const createSite = require('./site');
@@ -29,18 +30,19 @@ client.once(Events.ClientReady, () => {
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
+  const t = translate(interaction.locale);
   try {
     if (interaction.isChatInputCommand() && interaction.commandName === 'blitzscrim') {
       await interaction.deferReply({ ephemeral: true });
-      const result = await site.code(interaction.user.id);
+      const result = await site.code(interaction.user.id, interaction.user.username);
       return await interaction.editReply(result.success
-        ? `[Sign in to BlitzScrim](${siteUrl}/clan-wars/training#code=${result.code}) · One use, valid for five minutes. Keep this link private.`
-        : 'Sign-in unavailable. Try again later.');
+        ? `[${t('Sign in to BlitzScrim')}](${siteUrl}/clan-wars/training#code=${result.code}) · ${t('One use, valid for five minutes. Keep this link private.')}`
+        : t('Sign-in unavailable. Try again later.'));
     }
     await submit.handleInteraction(interaction);
   } catch (e) {
     console.error('[interaction] failed:', e);
-    const msg = { content: 'Something went wrong. Try again.', ephemeral: true };
+    const msg = { content: t('Something went wrong. Try again.'), ephemeral: true };
     try {
       if (interaction.deferred || interaction.replied) await interaction.followUp(msg);
       else await interaction.reply(msg);

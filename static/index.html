@@ -563,10 +563,10 @@ body.analyze-mode .mode-btn.active{color:var(--or2)}
     <a class="nav-tab" id="navAnalyze" href="/analyze" data-i18n="nav.analyze">Analyze</a>
     <a class="nav-tab" href="/clan-wars/training">Clan Wars</a>
     <a class="nav-tab" href="/bpr">BPR 2.0</a>
+    <a class="nav-tab" href="/privacy" data-i18n="nav.privacy">Privacy</a>
   </div>
   <div class="nav-right">
     <a class="nav-cta account-link" href="/clan-wars/my"><span id="accountLabel" data-i18n="nav.signIn">Sign in</span></a>
-    <button class="nav-cta pick-replays" type="button" onclick="document.getElementById('fileInput').click()"><span data-i18n="upload.select">Select Files</span></button>
     <select class="lang-select" id="langSelect" title="Language">
       <option value="en">EN</option>
       <option value="fr">FR</option>
@@ -931,8 +931,7 @@ body.analyze-mode .mode-btn.active{color:var(--or2)}
   <div class="footer-credit">
     <span data-i18n="footer.credit">PerFORmance · Based on the original WoT Blitz Replay Analyzer project by</span>
     <a href="https://github.com/roklimovich/wotblitz-replay-analyzer" target="_blank" rel="noopener noreferrer">roklimovich</a>.
-    <a href="/bpr" target="_blank" rel="noopener" data-i18n="guide.link">How BPR works</a> ·
-    <a href="/privacy" target="_blank" rel="noopener" data-i18n="footer.privacy">Privacy</a>
+    <a href="/bpr" target="_blank" rel="noopener" data-i18n="guide.link">How BPR works</a>
   </div>
   <div class="footer-status">
     <button class="sys-pill" id="sysPill" onclick="refreshHealth(true)" title="System status">
@@ -961,7 +960,7 @@ const I18N = {
     'home.fiction':'7 battles · Fictional players and results',
     'home.overview':'Overview',
     'home.round':'Battle {n} of 7',
-    'nav.home':'Home',
+    'nav.home':'Home', 'nav.privacy':'Privacy',
     'nav.analyze':'Analyze',
     'actions.share':'Share',
     'actions.export':'Export',
@@ -1078,7 +1077,6 @@ const I18N = {
     'player.penRate':'Pen rate',
     'errors.parseWarning':'Warning Failed to parse',
     'footer.credit':'PerFORmance · Based on the original WoT Blitz Replay Analyzer project by',
-    'footer.privacy':'Privacy',
     'source.selectedFiles':'selected files',
     'source.selectedFolder':'selected folder',
     'share.title':'Share {ttl} link',
@@ -1173,7 +1171,7 @@ const I18N = {
     'home.fiction':'7 batailles · Joueurs et résultats fictifs',
     'home.overview':'Aperçu',
     'home.round':'Bataille {n} sur 7',
-    'nav.home':'Accueil',
+    'nav.home':'Accueil', 'nav.privacy':'Confidentialité',
     'nav.analyze':'Analyse',
     'actions.share':'Partager',
     'actions.export':'Exporter',
@@ -1290,7 +1288,6 @@ const I18N = {
     'player.penRate':'Taux de pénétration',
     'errors.parseWarning':'Avertissement échec de parsing',
     'footer.credit':'PerFORmance · Basé sur le projet original WoT Blitz Replay Analyzer par',
-    'footer.privacy':'Confidentialité',
     'source.selectedFiles':'fichiers sélectionnés',
     'source.selectedFolder':'dossier sélectionné',
     'share.title':'Partager un lien {ttl}',
@@ -1385,7 +1382,7 @@ const I18N = {
     'home.fiction':'7 боёв · Вымышленные игроки и результаты',
     'home.overview':'Обзор',
     'home.round':'Бой {n} из 7',
-    'nav.home':'Главная',
+    'nav.home':'Главная', 'nav.privacy':'Конфиденциальность',
     'nav.analyze':'Анализ',
     'actions.share':'Поделиться',
     'actions.export':'Экспорт',
@@ -1502,7 +1499,6 @@ const I18N = {
     'player.penRate':'Процент пробития',
     'errors.parseWarning':'Предупреждение: ошибка разбора',
     'footer.credit':'PerFORmance · На основе оригинального проекта WoT Blitz Replay Analyzer от',
-    'footer.privacy':'Конфиденциальность',
     'source.selectedFiles':'выбранных файлах',
     'source.selectedFolder':'выбранной папке',
     'share.title':'Поделиться ссылкой {ttl}',

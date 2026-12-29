@@ -41,9 +41,11 @@
 }
 .nav-tabs {
   isolation:isolate;
+  overflow:clip;
+  overflow-clip-margin:4px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  width: clamp(400px, 30vw, 490px);
+  grid-template-columns: repeat(5, 1fr);
+  width: clamp(490px, 36vw, 580px);
   justify-content: center;
   background: #151515;
   border: 1px solid #313131;
@@ -109,10 +111,7 @@
 }
 .nav-cta:hover {background:#ff6d1a}
 .topnav :focus-visible {outline:2px solid #ff6d1a;outline-offset:2px}
-.pick-replays, .analyze-mode .account-link {display:none}
-@media(min-width:761px) {
-  .analyze-mode:not(.has-session):not(.shared-mode) .pick-replays {display:flex}
-}
+.analyze-mode .account-link {display:none}
 
 @media(max-width:1120px) {
   .nav-tab {padding-inline:12px}
@@ -129,7 +128,7 @@
     grid-template-columns: minmax(0,1fr) auto;
   }
   .nav-right {min-height:44px}
-  .nav-tabs {width:100%;gap:0;padding:3px}
+  .nav-tabs {width:100%;gap:0;padding:3px;grid-template-columns:repeat(5,minmax(max-content,1fr))}
   .nav-tab {font-size:clamp(11px,3vw,14px);padding:6px 3px;min-height:44px}
   .wordmark {font-size:clamp(11px,3.3vw,14px)}
   .wordmark img {width:26px;height:26px}
@@ -160,4 +159,24 @@
   .nav-cta::after {transition:transform .2s ease-out}
   .nav-cta:hover::after {transform:translate(1px,-1px)}
   .nav-cta:active,.nav-tab:active {transform:scale(.97)}
+}
+
+.topnav .lang-select{width:auto;margin:0;min-height:38px;border:1px solid #383838;background-color:#151515;color:#ddd;font:600 12px Inter,system-ui,sans-serif}
+html:not([lang=en]) .nav-tabs{width:auto;grid-template-columns:repeat(5,max-content)}
+html:not([lang=en]) .nav-tab{padding-inline:13px}
+@media(min-width:1121px) and (max-width:1320px){
+  html:not([lang=en]) .nav-tab{padding-inline:7px}
+  html:not([lang=en]) .nav-cta{padding-left:12px}
+  html:not([lang=en]) #auth{max-width:165px}
+}
+@media(max-width:760px){
+  html:not([lang=en]) .nav-tabs{display:flex;flex-wrap:wrap;justify-content:center}
+  html:not([lang=en]) .nav-tab{flex:auto;padding-inline:6px}
+  html:not([lang=en]) .cw-heading nav{display:flex;flex-wrap:wrap}
+  html:not([lang=en]) .cw-heading nav a{flex:auto;text-align:center;padding:9px 5px}
+}
+
+@media(max-width:430px){
+  .topnav:has(#auth) .wordmark{font-size:0;gap:0}
+  .topnav #auth{max-width:48vw}
 }

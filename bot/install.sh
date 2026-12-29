@@ -28,7 +28,7 @@ fi
   ln -s "$(node -p 'process.execPath')" node-bin
   npm ci --omit=dev --ignore-scripts --no-audit --no-fund
   npm test
-  node -e 'const e=require("dotenv").parse(require("fs").readFileSync(".env")); if(e.SITE_URL?.replace(/\/$/,"")!=="https://blitzscrim.sneeko.fr" || !["TOKEN","CLIENT_ID","CW_BOT_SECRET","CW_REQUESTS_CHANNEL_ID","CW_FEED_CHANNEL_ID"].every(k=>e[k]))process.exit(1)'
+  node -e 'const e=require("dotenv").parse(require("fs").readFileSync(".env")); if(e.SITE_URL?.replace(/\/$/,"")!=="https://blitzscrim.sneeko.fr" || !["TOKEN","CLIENT_ID","CW_BOT_SECRET","CW_REQUESTS_CHANNEL_ID"].every(k=>e[k]))process.exit(1)'
 )
 if [[ -e "$units/$unit" ]] && ! grep -Fq '/.local/share/blitzscrim-bot/current/' "$units/$unit"; then
   echo "Service name already in use. Stopping."

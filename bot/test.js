@@ -248,17 +248,17 @@ function message(files, extra = {}) {
     { id: 'e2', event: 'cw_interest', payload: { requesterDiscordId: '9', interestedTeam: '[XYZ]', interestedCaptainDiscordId: '8', availability: 'Fri' }, created_at: new Date().toISOString() },
     { id: 'e3', event: 'cw_result_posted', payload: { teamA: '[ABC]', teamB: '[XYZ]', scoreA: 10, scoreB: 6, games: 16 }, created_at: new Date().toISOString() },
     { id: 'e4', event: 'weird', payload: {}, created_at: new Date().toISOString() },
-  ] }) }), siteUrl: 'https://s', env: { CW_REQUESTS_CHANNEL_ID: 'CH', CW_FEED_CHANNEL_ID: 'CH', CW_ROLE_ID: '77' } });
+  ] }) }), siteUrl: 'https://s', env: { CW_REQUESTS_CHANNEL_ID: 'CH', CW_ROLE_ID: '77' } });
   await ev.poll();
   assert.match(sent[0][1], /<@&77> 📣 \*\*\[ABC\]\*\*/);
   assert.deepEqual(sent[0][2], { roles: ['77'] });
   assert.equal(sent[1][0], 'dm');
-  assert.match(sent[2][1], /10–6/);
+  assert.equal(sent.length, 2); // Legacy results must never reach the public channel.
   assert.equal(calls.filter((c) => c[0] === 'ack').length, 4);
 
   // failing event is retried (not acked) while young, dropped when old
   calls.length = 0;
-  const bad = createEvents({ client, site: makeSite({ events: async () => ({ success: true, events: [{ id: 'n1', event: 'cw_result_posted', payload: {}, created_at: new Date().toISOString() }] }) }), siteUrl: 'https://s', env: { CW_FEED_CHANNEL_ID: 'MISSING' } });
+  const bad = createEvents({ client, site: makeSite({ events: async () => ({ success: true, events: [{ id: 'n1', event: 'cw_request_posted', payload: {}, created_at: new Date().toISOString() }] }) }), siteUrl: 'https://s', env: { CW_REQUESTS_CHANNEL_ID: 'MISSING' } });
   await bad.poll();
   assert.equal(calls.filter((c) => c[0] === 'ack').length, 0);
   await bad.poll(Date.now() + 6 * 60 * 1000);

@@ -7,7 +7,7 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-FILES = ("index.js", "events.js", "rooms.js", "site.js", "submit.js", "test.js",
+FILES = ("index.js", "locale.js", "events.js", "rooms.js", "site.js", "submit.js", "test.js",
          "contract.test.js", "package.json", "package-lock.json", "cw-trainings-bot.service",
          "install.sh", ".env")
 
@@ -22,7 +22,7 @@ def bundle():
             data = path.read_bytes().replace(b"\r\n", b"\n")
             if name == ".env":
                 keys = set(re.findall(rb"(?m)^\s*([A-Za-z_][A-Za-z_0-9]*)\s*=", data))
-                allowed = {b"CLIENT_ID", b"TOKEN", b"SITE_URL", b"CW_BOT_SECRET", b"CW_REQUESTS_CHANNEL_ID",
+                allowed = {b"BOT_LANG", b"CLIENT_ID", b"TOKEN", b"SITE_URL", b"CW_BOT_SECRET", b"CW_REQUESTS_CHANNEL_ID",
                            b"CW_FEED_CHANNEL_ID", b"CW_ROLE_ID", b"GUILD_ID"}
                 if keys - allowed or not {b"TOKEN", b"CLIENT_ID", b"CW_BOT_SECRET"} <= keys:
                     raise SystemExit("Check bot/.env. Only bot settings may be transferred.")

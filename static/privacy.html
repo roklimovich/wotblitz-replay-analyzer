@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Privacy · BlitzScrim</title>
+<title data-fr='Confidentialité · BlitzScrim' data-ru='Конфиденциальность · BlitzScrim'>Privacy · BlitzScrim</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@ a{color:var(--or);text-decoration:none;font-weight:600}
 .logo{display:flex;align-items:center;gap:10px;margin-bottom:28px;color:var(--tx);text-decoration:none}
 .mark{width:30px;height:30px;background:var(--or);clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);display:flex;align-items:center;justify-content:center}
 h1{font-size:30px;margin:0 0 10px}p{color:var(--tx2)}section{background:var(--sf);border:1px solid var(--br);border-radius:6px;padding:18px;margin:16px 0}
-h2{font-size:15px;margin:0 0 8px}.back{display:inline-flex;margin-top:18px}
+h2{font-size:15px;margin:0 0 8px}
 body{color-scheme:dark;font:16px/1.65 Inter,-apple-system,"Segoe UI",sans-serif}
 main,main.wrap{max-width:880px;padding:32px clamp(16px,4vw,36px) 56px;margin:auto}
 main .logo{font-size:18px;min-height:44px;margin-bottom:26px}
@@ -24,10 +24,12 @@ h2{font-size:19px;line-height:1.35}
 section:not(.section),.card,.metric{border-radius:18px}
 section>p:last-child,.card>p:last-child{margin-bottom:0}
 a:focus-visible{outline:2px solid var(--or);outline-offset:4px}
-.back{display:inline-flex;align-items:center;min-height:44px}
-.back:hover{text-decoration:underline}
+
+
+body .topnav{position:sticky;top:var(--frame-gap)}
 </style>
 <link rel="stylesheet" href="/static/navigation.css">
+<script defer src="/static/site-language.js"></script>
 <script defer src="/static/navigation.js"></script>
 </head>
 <body>
@@ -38,39 +40,44 @@ a:focus-visible{outline:2px solid var(--or);outline-offset:4px}
     <a class="nav-tab" id="navAnalyze" href="/analyze" data-i18n="nav.analyze">Analyze</a>
     <a class="nav-tab" href="/clan-wars/training">Clan Wars</a>
     <a class="nav-tab" href="/bpr">BPR 2.0</a>
+    <a class="nav-tab" href="/privacy" aria-current="page">Privacy</a>
   </div>
-  <div class="nav-right"><a class="nav-cta open-analyzer" href="/analyze"><span data-i18n="hero.open">Open analyzer</span></a></div>
+  <div class="nav-right"><select class="lang-select" id="langSelect" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ru">RU</option></select><a class="nav-cta open-analyzer" href="/analyze"><span data-i18n="hero.open">Open analyzer</span></a></div>
 </header>
 <main>
-  <h1>Privacy</h1>
-  <p>BlitzScrim analyzes World of Tanks Blitz replay files to generate session statistics.</p>
+  <h1 data-fr='Confidentialité' data-ru='Конфиденциальность'>Privacy</h1>
+  <p data-fr='BlitzScrim analyse les replays de World of Tanks Blitz pour produire des statistiques de session.' data-ru='BlitzScrim анализирует реплеи World of Tanks Blitz и формирует статистику сессии.'>BlitzScrim analyzes World of Tanks Blitz replay files to generate session statistics.</p>
   <section>
-    <h2>Uploaded files</h2>
-    <p>Replay files are uploaded to the server only for analysis. They are written to a dedicated temporary folder and deleted after processing completes or fails.</p>
+    <h2 data-fr='Fichiers envoyés' data-ru='Загруженные файлы'>Uploaded files</h2>
+    <p data-fr='Les replays sont envoyés au serveur uniquement pour analyse. Ils sont placés dans un dossier temporaire dédié et supprimés à la fin du traitement, même en cas d’échec.' data-ru='Реплеи загружаются на сервер только для анализа. Файлы помещаются в отдельную временную папку и удаляются после обработки, в том числе при ошибке.'>Replay files are uploaded to the server only for analysis. They are written to a dedicated temporary folder and deleted after processing completes or fails.</p>
   </section>
   <section>
-    <h2>Stored data</h2>
-    <p>The server keeps aggregate counts of analyzed sessions, replays and players. Your browser can save your language, individual session statistics and imported team data on this device.</p>
+    <h2 data-fr='Données conservées' data-ru='Хранение данных'>Stored data</h2>
+    <p data-fr='Le serveur conserve les nombres cumulés de sessions, replays et joueurs analysés. Votre navigateur peut enregistrer sur cet appareil votre langue, les statistiques individuelles et les données d’équipe importées.' data-ru='Сервер хранит общее число проанализированных сессий, реплеев и игроков. Браузер может сохранять на этом устройстве язык, статистику индивидуальных сессий и импортированные данные команд.'>The server keeps aggregate counts of analyzed sessions, replays and players. Your browser can save your language, individual session statistics and imported team data on this device.</p>
   </section>
   <section>
     <h2>Clan Wars</h2>
-    <p>Discord sends replay attachments to BlitzScrim for parsing. The server deletes the uploaded files after each attempt. Discord manages the original attachments separately.</p>
-    <p>Unconfirmed battle data expires after three hours and is purged on bot polling. Confirmed results keep the parsed battle data, account IDs, player names and statistics in PostgreSQL. Clan standings, match history and player statistics are public. The submitter can withdraw a result within 24 hours.</p>
-    <p>We use Discord IDs to sign you in, link game accounts, manage requests and deliver notifications. Training posts are public. Signed-in users can contact posters and captains through Discord. Verified rosters display game account IDs and starter or substitute positions publicly. We retain the booked lineup to review match eligibility. Wargaming receives your search term and selected region when you use nickname search.</p>
+    <p data-fr='Discord transmet les replays joints à BlitzScrim pour analyse. Le serveur les supprime après chaque tentative. Discord gère séparément les pièces jointes originales.' data-ru='Discord передаёт вложенные реплеи в BlitzScrim на анализ. Сервер удаляет файлы после каждой попытки. Исходными вложениями отдельно управляет Discord.'>Discord sends replay attachments to BlitzScrim for parsing. The server deletes the uploaded files after each attempt. Discord manages the original attachments separately.</p>
+    <p data-fr='Les données non confirmées expirent après trois heures et sont supprimées lors de la prochaine interrogation du bot. Pour les résultats confirmés, PostgreSQL conserve les données de bataille analysées, les ID, les pseudos et les statistiques. Classement, historique et statistiques des joueurs sont publics. Les liens détaillés expirent 24 heures après l’envoi. Le bot publie le résultat dans le salon de l’entraînement réservé et retire son message au premier passage après expiration ou retrait. L’auteur peut retirer le résultat sous 24 heures.' data-ru='Неподтверждённые данные боёв действуют три часа и удаляются при следующем опросе бота. Для подтверждённых результатов в PostgreSQL сохраняются разобранные данные боёв, ID аккаунтов, ники и статистика. Рейтинг кланов, история матчей и статистика игроков общедоступны. Ссылки на подробности матча действуют 24 часа с момента отправки. Бот публикует результат в канале забронированной тренировки и удаляет сообщение при следующем опросе после истечения срока или отзыва. Автор может отозвать результат в течение 24 часов.'>Unconfirmed battle data expires after three hours and is purged on bot polling. Confirmed results keep the parsed battle data, account IDs, player names and statistics in PostgreSQL. Clan standings, match history and player statistics are public. Detailed match links expire 24 hours after submission. The bot posts booked results to the training channel and removes its message on the next poll after expiry or withdrawal. The submitter can withdraw a result within 24 hours.</p>
+    <p data-fr='Les noms et ID Discord servent à la connexion, à la liaison des comptes, à la gestion des demandes et aux notifications. Les annonces sont publiques. Les utilisateurs connectés peuvent contacter les auteurs et capitaines sur Discord. Les effectifs vérifiés affichent publiquement les ID de jeu et les rôles. Nous conservons la composition réservée pour contrôler la participation. Wargaming reçoit le pseudo recherché et la région choisie.' data-ru='Имена и ID Discord используются для входа, привязки аккаунтов, управления заявками и уведомлений. Заявки публичны. Авторизованные пользователи могут связаться с авторами и капитанами через Discord. Игровые ID и роли участников проверенных команд общедоступны. Мы сохраняем состав на момент бронирования для проверки допуска к матчу. При поиске по нику Wargaming получает запрос и выбранный регион.'>We use Discord usernames and IDs to sign you in, link game accounts, manage requests and deliver notifications. Training posts are public. Signed-in users can contact posters and captains through Discord. Verified rosters display game account IDs and captain, player and trial roles publicly. We retain the booked lineup to review match eligibility. Wargaming receives your search term and selected region when you use nickname search.</p>
   </section>
   <section>
-    <h2>Shared reports</h2>
-    <p>Creating a share link saves a report on the server, including player names, team statistics and any processing errors. Anyone with the link can view the report. Each successful visit restarts the selected expiration period of 24 hours, 3 days or 7 days.</p>
+    <h2 data-fr='Vérification du compte de jeu' data-ru='Подтверждение игрового аккаунта'>Game account verification</h2>
+    <p data-fr='Vous vous connectez sur le site de Wargaming. BlitzScrim utilise un jeton temporaire pour vérifier votre ID et votre profil Blitz sur le serveur choisi. Nous demandons ensuite sa révocation et ne le conservons pas dans la base de comptes.' data-ru='Вы входите на сайте Wargaming. BlitzScrim использует временный токен для подтверждения игрового ID и проверки профиля Blitz на выбранном сервере. После проверки мы запрашиваем отзыв токена и не сохраняем его в базе аккаунтов.'>When you verify with Wargaming, you sign in on its website. BlitzScrim uses a temporary access token to confirm your game ID and checks your Blitz profile on the selected server. We request token revocation after verification. We do not store the token in the account database.</p>
+    <p data-fr='Nous conservons votre ID Discord, votre ID de jeu et votre région pour gérer votre participation aux équipes. Seuls les administrateurs peuvent modifier les liaisons. Contactez-les sur Discord. Wargaming fournit les pseudos pour les effectifs et les contrôles administratifs. Le navigateur les conserve pour la session de cet onglet. Une modification peut nécessiter une nouvelle validation. L’historique reste associé à l’ID de jeu initial.' data-ru='Мы храним Discord ID, игровой ID и регион для управления участием в команде. Менять привязку могут только администраторы. Свяжитесь с ними в Discord. Для управления составами и проверки администратором мы запрашиваем ники у Wargaming. Браузер хранит их в течение сеанса вкладки. Изменения могут потребовать повторной проверки состава. История матчей остаётся за исходным игровым ID.'>We store your Discord ID, game ID and region to manage your team membership. Only administrators can change account links. Contact them on Discord. We request nicknames from Wargaming for roster management and admin review. The browser caches nicknames for this tab session. Changes can require a new roster review. Match history stays with the original game ID.</p>
   </section>
   <section>
-    <h2>Processing</h2>
-    <p>Statistics are generated server-side with <code>wotbreplay-inspector</code>. The default summary is generated locally from the computed stats and is not sent to an external AI provider.</p>
+    <h2 data-fr='Rapports partagés' data-ru='Отчёты по ссылке'>Shared reports</h2>
+    <p data-fr='La création d’un lien enregistre sur le serveur le rapport avec les pseudos, statistiques d’équipe et éventuelles erreurs. Toute personne disposant du lien peut le consulter. Chaque consultation réussie relance le délai choisi de 24 heures, 3 jours ou 7 jours.' data-ru='При создании ссылки на сервере сохраняется отчёт с никами, статистикой команд и возможными ошибками обработки. Он доступен всем, у кого есть ссылка. Каждое успешное открытие заново запускает выбранный срок хранения — 24 часа, 3 или 7 дней.'>Creating a share link saves a report on the server, including player names, team statistics and any processing errors. Anyone with the link can view the report. Each successful visit restarts the selected expiration period of 24 hours, 3 days or 7 days.</p>
   </section>
   <section>
-    <h2>Limits</h2>
-    <p>Uploads are limited by file count, total request size, temporary session count, and temporary storage lifetime to keep the public service stable. When the analyzer page is closed, the browser also notifies the server so stale temporary storage can be cleaned.</p>
+    <h2 data-fr='Traitement' data-ru='Обработка'>Processing</h2>
+    <p data-fr='Le serveur calcule les statistiques avec <code>wotbreplay-inspector</code>. Par défaut, la synthèse est produite localement à partir des statistiques, sans envoi à un service d’IA externe.' data-ru='Сервер рассчитывает статистику с помощью <code>wotbreplay-inspector</code>. По умолчанию сводка формируется локально по рассчитанным данным и не отправляется внешнему сервису ИИ.'>Statistics are generated server-side with <code>wotbreplay-inspector</code>. The default summary is generated locally from the computed stats and is not sent to an external AI provider.</p>
   </section>
-  <a class="back" href="/analyze">← Back to analyzer</a>
+  <section>
+    <h2 data-fr='Limites' data-ru='Ограничения'>Limits</h2>
+    <p data-fr='Pour stabiliser le service, nous limitons le nombre de fichiers, la taille totale des requêtes, le nombre de sessions temporaires et leur durée de stockage. À la fermeture de l’analyseur, le navigateur prévient le serveur pour permettre le nettoyage.' data-ru='Для стабильной работы сервиса ограничены количество файлов, общий размер запроса, число временных сессий и срок их хранения. При закрытии анализатора браузер уведомляет сервер для очистки временных данных.'>Uploads are limited by file count, total request size, temporary session count, and temporary storage lifetime to keep the public service stable. When the analyzer page is closed, the browser also notifies the server so stale temporary storage can be cleaned.</p>
+  </section>
 </main>
 </body>
 </html>

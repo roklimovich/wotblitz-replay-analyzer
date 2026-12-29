@@ -20,6 +20,86 @@ def battle(when=1000000, swap=False):
 
 
 class Rules(unittest.TestCase):
+    def test_discord_name_survives_login(self):
+        uid = "123456789012345678"
+        secret = "a" * 40
+        client = app1.app.test_client()
+        with patch.dict(app1.app.config, CW_DATABASE_URL="test", CW_BOT_SECRET=secret), patch("cw.database") as db:
+            sql = db.return_value.__enter__.return_value
+            sql.return_value.fetchone.return_value = {"uid": uid}
+            for name in ("roman.test", None):
+                result = client.post("/api/cw-bot/code", headers={"x-cw-bot-secret": secret},
+                                     json={"discordId": uid, "username": name})
+                code = result.json["code"]
+                self.assertEqual(sql.call_args.args[1][0], code)
+                login = client.post("/api/clan-wars/login", json={"code": code})
+                session = client.get("/api/clan-wars/session",
+                                     headers={"Authorization": "Bearer " + login.json["token"]})
+                self.assertTrue(session.json["signedIn"])
+                self.assertEqual(session.json["username"], name)
+
+    def test_local_callback_and_database(self):
+        from urllib.parse import parse_qs, urlsplit
+        import psycopg
+        production = "https://blitzscrim.sneeko.fr/api/clan-wars/discord/callback"
+        local = "http://127.0.0.1:5000/api/clan-wars/discord/callback"
+        with patch.dict(os.environ, CW_DISCORD_CLIENT_ID="id", CW_DISCORD_CLIENT_SECRET="secret",
+                        CW_DISCORD_REDIRECT_URI=production), patch.dict(app1.app.config,
+                        CW_DATABASE_URL="old", CW_BOT_SECRET="a"*40), patch.object(
+                        app1, "dotenv_values", return_value={"CW_DATABASE_URL":"postgresql://localhost/test"}):
+            client = app1.app.test_client()
+            def callback(origin):
+                r = client.get("/api/clan-wars/discord", base_url=origin)
+                return parse_qs(urlsplit(r.location).query)["redirect_uri"][0]
+            origin = "http://127.0.0.1:5000"
+            public = "https://blitzscrim.sneeko.fr"
+            self.assertEqual(callback(public), production)
+            self.assertEqual(callback(origin), local)
+            path = "/api/clan-wars/discord/local"
+            self.assertEqual(client.get(path,base_url=public).status_code,403)
+            self.assertEqual(client.get(path,base_url=origin,headers={"X-Forwarded-For":"192.0.2.1"}).status_code,403)
+            self.assertEqual(client.get(path,base_url=origin,environ_base={"REMOTE_ADDR":"192.0.2.1"}).status_code,403)
+            self.assertEqual(client.get(path,base_url="http://localhost:5000").location, origin+path)
+            start = client.get(path,base_url=origin)
+            params = parse_qs(urlsplit(start.location).query)
+            self.assertEqual(params["redirect_uri"], [local])
+            self.assertEqual(params["prompt"], ["consent"])
+            with patch("cw_teams.requests.post") as token, patch("cw_teams.requests.get") as profile, \
+                    patch("cw.issue_code",return_value="test-code"):
+                token.return_value.json.return_value = {"access_token":"fake"}
+                profile.return_value.json.return_value = {"id":"123456789012345678"}
+                result = client.get(local,query_string=dict(code="x",state=params["state"][0]))
+                self.assertEqual(result.location, "/clan-wars/my#code=test-code")
+                self.assertEqual(token.call_args.kwargs["data"]["redirect_uri"],local)
+            app1.configure_local()
+            self.assertEqual(callback(origin), local)
+            self.assertEqual(callback(public), production)
+            self.assertEqual(os.environ["CW_DISCORD_REDIRECT_URI"], production)
+            with patch("psycopg.connect",side_effect=psycopg.OperationalError("could not resolve SECRET")) as connect, \
+                    self.assertLogs(app1.app.logger, level="ERROR"):
+                r = client.get("/api/clan-wars/training")
+                self.assertEqual(connect.call_args.args[0],"postgresql://localhost/test")
+                self.assertIn("DNS",r.json["error"])
+                self.assertNotIn("SECRET",r.json["error"])
+
+    def test_guest_login_survives_database_failure(self):
+        import psycopg
+        client = app1.app.test_client()
+        with patch.dict(app1.app.config, CW_DATABASE_URL="postgresql://localhost/test",
+                        CW_BOT_SECRET="a"*40, DEBUG=True), patch.dict(os.environ,
+                        CW_DISCORD_CLIENT_ID="id", CW_DISCORD_CLIENT_SECRET="secret",
+                        CW_DISCORD_REDIRECT_URI="http://localhost/api/clan-wars/discord/callback"), \
+                patch("psycopg.connect",side_effect=psycopg.OperationalError("private")) as connect:
+            self.assertTrue(client.get("/api/clan-wars/session").json["oauth"])
+            self.assertEqual(client.get("/api/clan-wars/discord").status_code,302)
+            connect.assert_not_called()
+            for path in ("squads","training"):
+                with self.assertLogs(app1.app.logger, level="ERROR"):
+                    response = client.get("/api/clan-wars/"+path)
+                self.assertEqual(response.status_code,503)
+                self.assertEqual(response.json["code"],"DB_CONNECTION")
+                self.assertNotIn(b"private",response.data)
+
     def test_regions(self):
         from wg_regions import endpoint, enabled_regions
         with patch.dict(os.environ,WG_REGION="EU, NA, ASIA"):
@@ -92,6 +172,63 @@ class Workflow(unittest.TestCase):
         return self.client.post("/api/cw-bot/replay", headers=self.headers,
                                 data=dict(replay=(io.BytesIO(content), "training.wotbreplay"), discordId=self.uid))
 
+    def test_wg_verification_and_admin_relink(self):
+        self.enterContext(patch.dict(os.environ, CW_ADMIN_IDS=self.other, WG_APP_ID="test",
+                                     CW_PUBLIC_ORIGIN="https://example.test"))
+        user, admin = self.login(self.uid), self.login(self.other)
+        root = "/api/clan-wars/"
+        start = self.client.post(root+"wg/start", headers=user, json={"region":"EU"}).json
+        data = dict(challenge=start["challenge"], nonce=start["nonce"], token="test", account_id=999)
+        self.assertEqual(self.client.post(root+"wg/verify", headers=admin, json=data).status_code,403)
+        with patch("cw_teams.requests.post") as post, patch("cw_teams.requests.get") as get:
+            post.return_value.json.return_value = {"status":"ok","data":{"account_id":111,"access_token":"new"}}
+            get.return_value.json.return_value = {"data":{"111":{"account_id":111,"nickname":"Player"}}}
+            self.assertEqual(self.client.post(root+"wg/verify", headers=user, json=data).status_code,200)
+        self.assertEqual(self.client.get(root+"links", headers=user).status_code,403)
+        def linked():
+            return self.client.get(root+"links?q="+self.uid, headers=admin).json["links"][0]["account"]
+        self.assertEqual(linked(),111)
+        change = dict(action="relink", uid=self.uid, previous=111, account=222, region="NA")
+        def update(headers, body):
+            return self.client.post(root+"squads", headers=headers, json=body).status_code
+        self.assertEqual(update(user,change),403)
+        self.assertEqual(update(admin,change),200)
+        self.assertEqual(update(admin,change),409)
+        self.assertEqual(linked(),222)
+        self.assertEqual(update(user,dict(action="claim",region="EU",account=333,nickname="Another")),403)
+        self.assertEqual(linked(),222)
+        self.assertEqual(self.client.get(root+"squads",headers=user).json["adminContact"],self.other)
+        with patch("cw_teams.requests.get") as get:
+            get.return_value.json.return_value = {"data":{"222":{"account_id":222,"nickname":"Pilot"},"333":None}}
+            response = self.client.post(root+"players",headers=admin,json={"region":"NA","accounts":[222,333]})
+            self.assertEqual(response.json, {"names":{"222":"Pilot"}})
+            self.assertIn("api.wotblitz.com",get.call_args.args[0])
+
+    def test_roster_trials(self):
+        user, other = self.login(self.uid), self.login(self.other)
+        self.pg.execute("INSERT INTO cw_links(uid,account) VALUES(%s,1),(%s,9)",(self.uid,self.other))
+        url = "/api/clan-wars/squads"
+        data = dict(action="save",tag="ABC",squad="A",name="Alpha",level="Top 16",
+                    accounts="1,2,3,4,5,6,7,8",trial_accounts=[2,8])
+        def save(headers):
+            return self.client.post(url,headers=headers,json=data).status_code
+        data["trial_accounts"]=[1]
+        self.assertEqual(save(user),400)
+        data["trial_accounts"]=[2,8]
+        self.assertEqual(save(user),200)
+        squad = self.client.get(url,headers=user).json["teams"][0]
+        self.assertEqual(squad["trial_accounts"],[2,8])
+        self.assertEqual(squad["captain_account"],1)
+        data.update(revision=1,accounts="1,2,3,4,5,6,9")
+        self.assertEqual(save(user),400)
+        data.update(trial_accounts=[9])
+        self.assertEqual(save(other),403)
+        self.assertEqual(save(user),200)
+        self.assertEqual(save(user),409)
+        updated = self.client.get(url,headers=user).json["teams"][0]
+        self.assertEqual(updated["trial_accounts"],[9])
+        self.assertEqual(updated["accounts"][-1],9)
+
     def test_schema_upgrade(self):
         from check_cw import verify_schema
         verify_schema(self.pg)
@@ -122,6 +259,8 @@ class Workflow(unittest.TestCase):
             self.assertEqual(self.client.get(url+"/callback",query_string=dict(code="x",state=state)).status_code,400)
 
     def test_flow(self):
+        self.assertFalse(self.client.get("/api/clan-wars/session").json["signedIn"])
+        self.assertEqual(self.client.get("/api/clan-wars/squads").json["teams"],[])
         self.assertEqual(self.client.get("/api/cw-bot/events").status_code, 401)
         path = os.getenv("CW_TEST_REPLAY")
         if path:
@@ -153,9 +292,12 @@ class Workflow(unittest.TestCase):
             ids = [p["account_id"] for p in data["players"] if p["info"]["team"]==(side if not n else 3-side)
                    and p["account_id"] in active]
             ids += list(range(100+n*10,100+n*10+7-len(ids)))
-            post(headers,"claim",region="EU",account=ids[0],nickname=name)
+            post(headers,"claim",403,region="EU",account=ids[0],nickname=name)
             post(headers,"link",403,region="EU",uid=uid,account=ids[0])
-            post(admin,"link",region="EU",uid=uid,account=ids[0])
+            self.pg.execute("INSERT INTO cw_claims VALUES (%s,%s,'EU',%s)",(uid,ids[0],name))
+            post(admin,"link",403,region="EU",uid=uid,account=ids[0])
+            self.pg.execute("DELETE FROM cw_claims WHERE uid=%s",(uid,))
+            self.pg.execute("INSERT INTO cw_links(uid,account) VALUES(%s,%s)",(uid,ids[0]))
             post(headers,"save",tag=name,name=name,squad="MAIN",accounts=" ".join(map(str,ids)),level="Top 16")
             review = dict(code=name+".MAIN.EU",revision=1)
             post(admin,"approve",409,**review)
@@ -169,8 +311,14 @@ class Workflow(unittest.TestCase):
             r = self.client.post(url, headers=user, json=dict(action="create",code="AA.MAIN.EU",
                                  starts=ts+offset,ends=ts+3600,format="7v7",games=10))
             self.assertEqual(r.status_code,200,r.json)
+        posted = self.client.get("/api/cw-bot/events", headers=self.headers).json["events"]
+        self.assertFalse(any(e["event"] == "cw_room" for e in posted))
+        public = [e["payload"] for e in posted if e["event"] == "cw_request_posted"]
+        self.assertEqual(len(public), 2)
+        self.assertEqual((public[0]["region"],public[0]["games"]), ("EU",10))
         rows = self.client.get(url).json["requests"]
         self.assertNotIn("uid",rows[0])
+        self.assertNotIn("lineups",rows[0])
         key = rows[0]["id"]
         for row in rows:
             offer = dict(requestId=row["id"],code="BB.MAIN.EU")
@@ -199,6 +347,7 @@ class Workflow(unittest.TestCase):
         receipt = dict(roomId="111222333444555666",serverId="444555666777888999")
         self.bot(f"events/{initial['id']}/ack",**receipt)
         self.assertEqual(booking(user)["room_id"],receipt["roomId"])
+        self.assertEqual(len(booking(other)["lineups"]),2)
         change(user,"propose",starts=ts+60,ends=ts+3620)
         proposal = booking(other)["proposal"]["id"]
         change(user,"acceptTime",403,proposal=proposal)
@@ -211,6 +360,7 @@ class Workflow(unittest.TestCase):
         guest = self.login(trial_uid)
         change(user,"trialInvite",account=555)
         self.assertIsNone(booking(guest)["room_id"])
+        self.assertNotIn("lineups",booking(guest))
         self.assertNotIn(trial_uid,room()["payload"]["members"])
         change(other,"trialAccept",409)
         change(guest,"trialAccept")
@@ -234,6 +384,15 @@ class Workflow(unittest.TestCase):
         result = self.bot("report", action="submit", **body)
         self.assertEqual(result.status_code, 200, result.json)
         self.assertTrue(room()["payload"]["final"])
+        def announcements():
+            return [e for e in self.client.get("/api/cw-bot/events",headers=self.headers).json["events"]
+                    if e["event"] in ("cw_training_result","cw_result_delete")]
+        announcement, = announcements()
+        self.assertEqual(announcement["payload"]["roomId"],receipt["roomId"])
+        self.assertEqual(announcement["payload"]["matchId"],result.json["matchId"])
+        self.assertEqual(announcement["payload"]["expiresAt"],ts+500+86400)
+        self.bot(f"events/{announcement['id']}/ack",messageId="123456789012345678",**receipt)
+        self.assertFalse(announcements())
         duplicate = self.upload(content).json["token"]
         self.assertEqual(self.bot("report", action="submit", tokens=[duplicate], ownClan="AA", opponentClan="BB").status_code, 409)
         board = "/api/clan-wars/leaderboard"
@@ -248,6 +407,15 @@ class Workflow(unittest.TestCase):
         self.assertEqual(detail["playersA"], profile["players"])
         self.assertEqual(len(detail["playersA"]) + len(detail["playersB"]), len(data["player_results"]))
         self.assertNotIn("result", detail["games"][0])
+        details = "/api/clan-wars/matches/" + result.json["matchId"]
+        clock.return_value = ts+500+86399
+        self.assertEqual(self.client.get(details).status_code,200)
+        self.assertFalse(announcements())
+        clock.return_value += 1
+        self.assertEqual(self.client.get(details).status_code,410)
+        self.assertEqual(announcements()[0]["event"],"cw_result_delete")
+        self.assertEqual(len(self.client.get(board).json["teams"]),2)
+        clock.return_value = ts+501
         for headers, status in [(other, 409), (user, 200)]:
             r = self.client.post("/api/clan-wars/matches", headers=headers, json=dict(matchId=result.json["matchId"]))
             self.assertEqual(r.status_code, status)

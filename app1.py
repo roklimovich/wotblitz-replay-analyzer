@@ -1,26 +1,28 @@
 import json
+import logging
 import os
 import secrets
 import shutil
+import sys
 import tempfile
 import time
 from pathlib import Path
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 
 from excel_export import send_stats_workbook
 from excel_import import parse_team_database
 from cw import cw
+from cw_teams import LOCAL_CALLBACK
 from replay_parser import ReplayParser, temporary_upload
 from stats import process_replay_folder, process_replays
 from usage_stats import UsageStats
 
 
-load_dotenv()
-
 BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 TANK_DB_FILE = BASE_DIR / "tank_db.json"
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "512"))
 MAX_UPLOAD_FILES = int(os.getenv("MAX_UPLOAD_FILES", "200"))
@@ -34,6 +36,8 @@ SHARE_TTL_OPTIONS = {86400, 259200, 604800}
 PUBLIC_MODE = os.getenv("PUBLIC_MODE", "0") == "1"
 
 app = Flask(__name__, static_folder="static")
+# Wargaming includes a temporary token in the redirect query string.
+logging.getLogger("werkzeug").addFilter(lambda record: "/clan-wars/wg/" not in record.getMessage())
 CORS(app)
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 * 1024
 
@@ -298,10 +302,41 @@ def cleanup_shared_reports():
             path.unlink(missing_ok=True)
 
 
+def configure_local():
+    # Match the checked project file even if PowerShell inherited an old DSN.
+    config = dotenv_values(BASE_DIR / ".env")
+    for key in ("CW_DATABASE_URL", "CW_BOT_SECRET"):
+        if config.get(key):
+            app.config[key] = config[key]
+    app.config["CW_LOCAL"] = True
+
+
 if __name__ == "__main__":
     os.makedirs("output", exist_ok=True)
-    app.run(
-        host=os.getenv("HOST", "127.0.0.1"),
-        port=int(os.getenv("PORT", "5000")),
-        debug=os.getenv("FLASK_DEBUG", "0") == "1",
-    )
+    if "--local" in sys.argv:
+        import socket
+        import errno
+        with socket.socket() as probe:
+            if os.name != "nt":
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                probe.bind(("127.0.0.1", 5000))
+            except OSError as exc:
+                if exc.errno != errno.EADDRINUSE:
+                    raise
+                sys.exit("Port 5000 is already in use. Stop the previous server first. "
+                         "PowerShell: Get-NetTCPConnection -LocalPort 5000 -State Listen")
+        PUBLIC_MODE = True
+        configure_local()
+        print("Discord callback:", LOCAL_CALLBACK)
+        with app.test_client() as client:
+            response = client.get("/api/clan-wars/training")
+            print("Clan Wars training API:", response.status_code,
+                  (response.get_json(silent=True) or {}).get("error", "OK"))
+        app.run(host="127.0.0.1", port=5000, debug=False)
+    else:
+        app.run(
+            host=os.getenv("HOST", "127.0.0.1"),
+            port=int(os.getenv("PORT", "5000")),
+            debug=os.getenv("FLASK_DEBUG", "0") == "1",
+        )

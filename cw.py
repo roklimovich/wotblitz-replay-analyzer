@@ -1,3 +1,4 @@
+import base64
 import os
 import re
 import secrets
@@ -6,9 +7,10 @@ import zipfile
 from contextlib import contextmanager
 from pathlib import Path
 
+import cw_db
 import cw_teams as teams
 import cw_rooms as rooms
-import click
+import psycopg
 from flask import Blueprint, current_app, g, request
 from itsdangerous import BadData, URLSafeTimedSerializer
 from werkzeug.exceptions import HTTPException, abort
@@ -21,10 +23,9 @@ cw = Blueprint("cw", __name__)
 
 @contextmanager
 def database():
-    import psycopg
     from psycopg.rows import dict_row
-    with psycopg.connect(current_app.config["CW_DATABASE_URL"], row_factory=dict_row,
-                         connect_timeout=5) as conn:
+    dsn = current_app.config["CW_DATABASE_URL"]
+    with cw_db.connect(dsn, row_factory=dict_row) as conn:
         yield conn.execute
 
 
@@ -32,17 +33,6 @@ def database():
 def init():
     with database() as sql:
         sql(Path(__file__).with_name("cw.sql").read_text(encoding="utf8"))
-
-
-@cw.cli.command("link")
-@click.argument("discord_id")
-@click.argument("account", type=click.IntRange(min=1))
-def link(discord_id, account):
-    """Import a verified Discord to game account mapping."""
-    if not re.fullmatch("[0-9]{15,20}", discord_id):
-        raise click.BadParameter("Invalid Discord ID")
-    with database() as sql:
-        sql("INSERT INTO cw_links VALUES (%s,%s)", (discord_id, account))
 
 
 def event(sql, name, **payload):
@@ -60,6 +50,31 @@ def bad_input(e):
     return dict(success=False, error=str(e)), 400
 
 
+@cw.errorhandler(Exception)
+def api_failure(e):
+    # Keep database credentials, tokens and debug HTML out of API responses.
+    code = "INTERNAL"
+    message = "Clan Wars could not complete this request."
+    status = 500
+    if isinstance(e, psycopg.Error):
+        if e.sqlstate in ("42P01", "42703"):
+            code, message = "DB_SCHEMA", "Clan Wars needs a database update."
+        elif e.sqlstate == "42501":
+            code, message = "DB_ACCESS", "Clan Wars cannot access its database."
+        elif isinstance(e, psycopg.OperationalError):
+            code, message = "DB_CONNECTION", "The Clan Wars database is temporarily unavailable."
+            status = 503
+            issue = cw_db.connection_issue(e)
+            current_app.logger.error("PostgreSQL: %s", issue)
+            if current_app.config.get("CW_LOCAL"):
+                message = issue
+        else:
+            code = "DB_QUERY"
+    current_app.logger.error("Clan Wars %s: %s (%s, SQLSTATE %s)",
+                             request.endpoint, code, type(e).__name__, getattr(e, "sqlstate", None))
+    return dict(success=False, code=code, error=message), status
+
+
 @cw.before_request
 def guard():
     if not request.path.startswith("/api/"):
@@ -73,6 +88,7 @@ def guard():
     g.now = int(time.time())
     g.signer = URLSafeTimedSerializer(secret, salt="cw-web-session")
     g.uid = None
+    g.username = None
     if request.endpoint == "cw.replay":
         request.max_content_length = 51 * 1024 * 1024
         g.body = request.form
@@ -89,7 +105,12 @@ def guard():
         token = request.headers.get("Authorization", "").removeprefix("Bearer ")
         if token:
             try:
-                g.uid = g.signer.loads(token, max_age=86400)
+                identity = g.signer.loads(token, max_age=86400)
+                if isinstance(identity, dict):
+                    g.username = identity.get("username")
+                    g.uid = identity.get("uid")
+                else:
+                    g.uid = identity  # Sessions issued before Discord names were included.
                 if not isinstance(g.uid, str) or not re.fullmatch('[0-9]{15,20}',g.uid):
                     abort(401)
             except BadData:
@@ -119,11 +140,14 @@ def page(team=None):
 
 @cw.post("/api/cw-bot/code")
 def code():
-    return dict(success=True, code=issue_code(g.uid))
+    return dict(success=True, code=issue_code(g.uid, g.body.get("username")))
 
 
-def issue_code(uid):
+def issue_code(uid, username=None):
     value = secrets.token_urlsafe(24)
+    # Bind the display name to the exact one-use code without persisting a profile.
+    if isinstance(username, str) and username.strip():
+        value += "." + base64.urlsafe_b64encode(username.strip()[:32].encode()).decode()
     with database() as sql:
         sql("DELETE FROM cw_codes WHERE expires<=%s OR uid=%s", (g.now, uid))
         sql("INSERT INTO cw_codes VALUES (%s,%s,%s)", (value, uid, g.now+300))
@@ -132,12 +156,14 @@ def issue_code(uid):
 
 @cw.post("/api/clan-wars/login")
 def login():
+    code = str(g.body.get("code"))
     with database() as sql:
         row = sql("DELETE FROM cw_codes WHERE code=%s AND expires>%s RETURNING uid",
-                  (str(g.body.get("code")), g.now)).fetchone()
+                  (code, g.now)).fetchone()
         if not row:
             abort(401, "Invalid or expired link.")
-        return dict(token=g.signer.dumps(row["uid"]))
+        username = base64.urlsafe_b64decode(code.partition(".")[2]).decode() or None
+        return dict(token=g.signer.dumps(dict(uid=row["uid"], username=username)))
 
 
 def account(sql):
@@ -157,11 +183,17 @@ def events():
         teams.reminders(sql, event)
         sql("DELETE FROM cw_pending WHERE expires<=%s", (g.now,))
         sql("DELETE FROM cw_codes WHERE expires<=%s", (g.now,))
+        sql("""DELETE FROM cw_events WHERE event='cw_result_posted' OR
+               (event='cw_training_result' AND (payload->>'expiresAt')::bigint<=%s)""", (g.now,))
         rows = sql("SELECT * FROM cw_events WHERE retry_after<=%s ORDER BY id LIMIT 30",(g.now,)).fetchall()
         for row in rows:
             row["created_at"] = row["created_at"].isoformat()
             if row["event"] == "cw_room":
                 rooms.payload(sql,row)
+            elif row["event"] == "cw_training_result":
+                target = sql("""SELECT room_id,server_id FROM cw_requests WHERE id=%s""",
+                             (row["payload"]["requestId"],)).fetchone()
+                row["payload"].update(roomId=target["room_id"],serverId=target["server_id"])
         return dict(success=True, events=rows)
 
 
@@ -170,6 +202,15 @@ def ack(key):
     with database() as sql:
         if g.body.get("retry"):
             sql("UPDATE cw_events SET retry_after=%s WHERE id=%s", (g.now+60,key))
+            return dict(success=True)
+        if g.body.get("messageId"):
+            ids = {k:g.body.get(k) for k in ("roomId","serverId","messageId")}
+            if not all(isinstance(v,str) and re.fullmatch("[0-9]{15,20}",v) for v in ids.values()):
+                abort(400)
+            from psycopg.types.json import Jsonb
+            sql("""UPDATE cw_events SET event='cw_result_delete', payload=payload || %s,
+                   retry_after=(payload->>'expiresAt')::bigint WHERE id=%s AND event='cw_training_result'""",
+                (Jsonb(ids),key))
             return dict(success=True)
         sent = sql("DELETE FROM cw_events WHERE id=%s RETURNING *", (key,)).fetchone()
         if sent and sent["event"]=="cw_room" and g.body.get("roomId"):
@@ -185,6 +226,55 @@ def ack(key):
 @cw.get("/api/clan-wars/discord/callback")
 def discord():
     return teams.discord_login(request.path.endswith("/callback"),issue_code)
+
+
+@cw.get("/api/clan-wars/discord/local")
+def discord_local():
+    if not teams.local_oauth_request():
+        abort(403, "Open http://127.0.0.1:5000/clan-wars/my directly for local sign-in.")
+    return teams.discord_login(False, issue_code)
+
+
+@cw.get("/api/clan-wars/session")
+def session_info():
+    return dict(oauth=all(teams.oauth_settings().values()), admin=teams.admin(), signedIn=bool(g.uid), username=g.username)
+
+
+@cw.get("/clan-wars/wg/<nonce>")
+def wg_return(nonce):
+    return current_app.send_static_file("cw.html")
+
+
+@cw.post("/api/clan-wars/wg/start")
+def wg_start():
+    return teams.wg_start()
+
+
+@cw.post("/api/clan-wars/wg/verify")
+def wg_verify():
+    server, account, nickname = teams.wg_verify()
+    with database() as sql:
+        sql("SELECT pg_advisory_xact_lock(931157)")
+        teams.bind_account(sql, g.uid, account, server)
+    return dict(nickname=nickname, account=account, region=server)
+
+
+@cw.get("/api/clan-wars/links")
+def account_links():
+    teams.require_admin()
+    query = request.args.get("q", "").strip()
+    if query and not re.fullmatch("[0-9]{1,20}", query):
+        abort(400, "Enter a Discord or game account ID.")
+    with database() as sql:
+        rows = sql("""SELECT uid,account,region FROM cw_links
+                      WHERE uid LIKE %s OR account::text LIKE %s ORDER BY uid LIMIT 51""",
+                   (query+"%", query+"%")).fetchall()
+        return dict(links=rows[:50], more=len(rows)>50)
+
+
+@cw.post("/api/clan-wars/players")
+def player_names():
+    return teams.player_names()
 
 
 @cw.post("/api/clan-wars/lookup")
@@ -327,13 +417,14 @@ def report():
         sql("DELETE FROM cw_pending WHERE token=ANY(%s) AND uid=%s", (tokens, g.uid))
         if g.body.get("requestId"):
             sql("UPDATE cw_requests SET closed=true WHERE id=%s", (g.body["requestId"],))
-        event(sql, "cw_result_posted", teamA=f"[{a}]", teamB=f"[{b}]", scoreA=wins, scoreB=losses,
-              games=len(games), matchId=key, pending=bool(preview["review"]))
+            event(sql, "cw_training_result", requestId=booking["id"], expiresAt=g.now+86400,
+                  teamA=f"[{a}]", teamB=f"[{b}]", scoreA=wins, scoreB=losses,
+                  games=len(games), matchId=key, pending=bool(preview["review"]))
         return dict(success=True, matchId=key, preview=preview)
 
 
 def recent(sql, clan=None, mine=False):
-    return sql("""SELECT id,a,b,wins,losses,played,rated, (uid=%s AND created>%s) AS withdraw
+    return sql("""SELECT id,a,b,wins,losses,played,rated, created+86400 AS expires_at, (uid=%s AND created>%s) AS withdraw
         FROM cw_matches WHERE NOT withdrawn AND (%s OR a=%s OR b=%s) AND (%s OR uid=%s)
         ORDER BY played DESC LIMIT 50""", (g.uid, g.now-86400, not clan, clan, clan, not mine, g.uid)).fetchall()
 
@@ -348,7 +439,7 @@ def matches():
                       AND NOT withdrawn AND created>%s""", (key, g.uid, g.now-86400)).rowcount:
             abort(409, "Only your own results can be withdrawn within 24 hours.")
         sql("DELETE FROM cw_games WHERE match_id=%s", (key,))
-        sql("DELETE FROM cw_events WHERE payload->>'matchId'=%s", (key,))
+        rooms.withdraw_result(sql,key)
         return dict(success=True)
 
 
@@ -387,9 +478,11 @@ def profile(clan):
 @cw.get("/api/clan-wars/matches/<key>")
 def match_detail(key):
     with database() as sql:
-        row = sql("SELECT a,b,wins,losses,played,rated,review FROM cw_matches WHERE id=%s AND NOT withdrawn", (key,)).fetchone()
+        row = sql("SELECT a,b,wins,losses,played,rated,review,created+86400 AS expires_at FROM cw_matches WHERE id=%s AND NOT withdrawn", (key,)).fetchone()
         if not row:
             abort(404, "Match unavailable.")
+        if row["expires_at"] <= g.now:
+            abort(410, "This report expired. Detailed statistics are available for 24 hours.")
         games = sql("""SELECT played,map_id,duration,side_a,winner,result
                        FROM cw_games WHERE match_id=%s ORDER BY played,arena::numeric""", (key,)).fetchall()
         def lineup(side):
@@ -398,5 +491,5 @@ def match_detail(key):
         row["playersA"] = lineup(lambda side: side)
         row["playersB"] = lineup(lambda side: 3-side)
         row["games"] = [dict(played=r["played"], map=r["map_id"], duration=r["duration"],
-                             winner=row["a"] if r["side_a"] == r["winner"] else row["b"]) for r in games]
+                             winner="Draw" if not r["winner"] else row["a"] if r["side_a"] == r["winner"] else row["b"]) for r in games]
         return row
