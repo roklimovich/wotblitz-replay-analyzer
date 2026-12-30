@@ -34,22 +34,27 @@
 .segments button {border:none;font-size:13px;line-height:1.3;font-family:inherit;font-weight:600;background:none;color:#bdbdbd;cursor:pointer;padding:9px 16px;min-height:38px;border-radius:22px}
 .segments button:hover {color:white}
 .segments button[aria-pressed=true] {color:white;background:var(--br);box-shadow:0 2px 6px #0003}
-.plot-values {margin:14px 0 8px;justify-content:flex-start;gap:24px;color:#bbb;font-size:13px}
+.plot-values {margin:14px 0 8px;justify-content:flex-start;gap:24px;color:#ccc;font-size:14px}
 .plot-values strong {display:block;font-size:clamp(22px,2vw,34px);color:white;letter-spacing:-.03em}
 .plot-values div span::before {content:"";display:inline-block;width:8px;height:8px;background:var(--or);margin-right:7px;border-radius:50%}
 .plot-values div+div span::before {background:var(--bl)}
 #plotRound {margin-left:auto}
-#plotGraph {position:relative}
-#plotGraph svg {display:block;width:100%;height:clamp(120px,10vw,174px)}
+#plotGraph {--plot-height:clamp(128px,10vw,174px);position:relative;margin:16px 0 0 44px}
+.plot-scale {position:absolute;right:100%;width:44px;height:var(--plot-height);font-size:12px;color:#c4c4c4}
+.plot-scale span {position:absolute;right:4px;transform:translateY(-50%);white-space:nowrap}
+#plotHint {margin:14px 0 0;padding-top:12px;border-top:1px solid var(--br);font-size:14px;line-height:1.5;color:#ccc}
+
+#plotGraph svg {display:block;width:100%;height:var(--plot-height)}
 #plotGraph input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:crosshair}
 #plotGraph:has(input:focus-visible) {outline:2px solid var(--or2);outline-offset:3px}
-.plot-ticks {display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);padding:4px 1.5% 0}
+.plot-ticks {display:flex;justify-content:space-between;font-size:13px;color:#c4c4c4;padding:6px 1.5% 0}
 .plot-ticks b {color:white}
 .public-totals,.destinations,.sample {margin-top:var(--frame-gap)}
 .public-totals {display:grid;grid-template-columns:repeat(4,1fr);padding:24px 0}
 .public-totals div {display:flex;flex-direction:column-reverse;align-items:center;justify-content:end;text-align:center;padding:0 8px}
 .public-totals div+div {border-left:1px solid var(--br2)}
-.public-totals dt,.destinations p,.sample-head p {font-size:14px;line-height:1.5;color:#b3b3b3}
+.public-totals dt,.destinations p,.sample-head p {font-size:15px;line-height:1.5;color:#ccc}
+.public-totals dd[data-i18n] {font-size:clamp(16px,1.4vw,23px);line-height:1.3;letter-spacing:-.02em;color:#ddd;text-wrap:balance}
 .public-totals dd {font-size:clamp(26px,2.4vw,40px);font-weight:700;letter-spacing:-.04em;line-height:1.25;margin-bottom:4px}
 .destinations {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--frame-gap)}
 .destinations a {position:relative;padding:clamp(20px,2vw,34px);text-decoration:none;color:white;transition:transform .18s,border-color .18s}
@@ -94,24 +99,24 @@
   .intro-copy {padding:10px 0 0}
   .intro-actions .btn {flex:1;padding:10px 12px;font-size:13px}
   .scrim-plot {padding:14px}
-  .plot-values {gap:8px;font-size:12px}
+  .plot-values {gap:8px;font-size:13px}
   .plot-head {font-size:13px;gap:6px}
   .segments button {font-size:12px;min-height:44px;padding:8px 11px}
   #sampleViews {display:grid;width:100%;grid-template-columns:1fr 1fr;border-radius:22px}
   .public-totals {grid-template-columns:1fr 1fr;gap:18px 0;padding:18px 0}
-  .public-totals dt {font-size:12px;overflow-wrap:anywhere}
+  .public-totals dt {font-size:13px;overflow-wrap:anywhere}
   .public-totals div:nth-child(odd) {border:none}
   .destinations {grid-template-columns:minmax(0,1fr)}
   .destinations a {display:grid;align-items:center;grid-template-columns:64px 1fr;gap:0 16px;padding:20px 30px 20px 16px}
   .destinations svg {grid-row:1/3;width:100%;margin:0}
-  .destinations p {font-size:13px}
+  .destinations p {font-size:14px}
   .destinations a::after {font-size:17px}
   .sample .ov-row {padding:11px 8px;gap:7px}
   .sample .ov-avatar {display:none}
 }
 @media(max-width:440px){
   .intro-actions {flex-direction:column;gap:8px}
-  .plot-values {display:grid;grid-template-columns:1fr 1fr}
+  .plot-values {display:grid;grid-template-columns:1fr 1fr;align-items:end}
   #plotRound {grid-column:1/-1;margin:0}
 }
 @media(prefers-reduced-motion:reduce){

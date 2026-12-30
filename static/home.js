@@ -30,7 +30,7 @@ if (location.pathname === '/') {
     ADR:[[2030,2680,2310,3010,2650,2500,3020],[2410,2070,2730,2190,2580,1980,2350]]
   };
   let round = 6, metric = 'BPR', view = 0;
-  graph.innerHTML = '<svg aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="none"></svg><div class="plot-ticks"></div><input type="range" min="1" max="7" value="7">';
+  graph.innerHTML = '<div class="plot-scale" aria-hidden="true"></div><svg aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="none"></svg><div class="plot-ticks"></div><input type="range" min="1" max="7" value="7" aria-describedby="plotHint">';
   const slider = graph.querySelector('input');
   slider.addEventListener('pointermove',event=>{
     if (event.pointerType !== 'mouse' || event.buttons) return;
@@ -44,7 +44,7 @@ if (location.pathname === '/') {
 
   function drawPlot() {
     const data = series[metric];
-    const low = metric === 'BPR' ? .7 : 1600;
+    const low = metric === 'BPR' ? .6 : 1600;
     const high = metric === 'BPR' ? 1.4 : 3200;
     const x = i=>12+i*96;
     const y = v=>152-144*(v-low)/(high-low);
@@ -56,7 +56,10 @@ if (location.pathname === '/') {
     slider.setAttribute('aria-label',t('home.example'));
     slider.setAttribute('aria-valuetext',caption+' · '+metric+' · '+data.map((d,i)=>t(i?'side.enemy':'side.our')+' '+format(d[round])).join(', '));
     graph.querySelector('.plot-ticks').innerHTML = data[0].map((_,i)=>i===round?'<b>'+(i+1)+'</b>':'<span>'+(i+1)+'</span>').join('');
-    const grid = [8,44,80,116,152].map(h=>`<path d="M12 ${h}H588" stroke="#313131"/>`).join('');
+    const levels = Array.from({length:5},(_,i)=>high-i*(high-low)/4);
+    graph.querySelector('.plot-scale').innerHTML = levels.map(v=>
+      `<span style="top:${y(v)/160*100}%">${format(v)}</span>`).join('');
+    const grid = levels.map(v=>`<path d="M12 ${y(v)}H588" stroke="#393939"/>`).join('');
     graph.querySelector('svg').innerHTML = grid +
       `<path d="M${x(round)} 0V160" stroke="#777" stroke-dasharray="3 4"/>` +
       data.map((values,i)=>{
@@ -111,20 +114,31 @@ if (location.pathname === '/') {
       select(index);
     });
   }
-  bindSwitch('plotMetrics',i=>{metric=i?'ADR':'BPR';drawPlot();});
+  function refreshMetric() {
+    set('plotHint',t(metric==='BPR'?'home.bprHint':'home.adrHint'));
+    drawPlot();
+  }
+  bindSwitch('plotMetrics',i=>{metric=i?'ADR':'BPR';refreshMetric();});
   bindSwitch('sampleViews',i=>{view=i;renderSample();});
   content.addEventListener('click',event=>{
     const button = event.target.closest('[data-player-id]');
     if (button) showPlayerDetails(players.find(p=>p.account_id===button.dataset.playerId),supportMax);
   });
   document.addEventListener('DOMContentLoaded',()=>{
-    const refresh = ()=>{drawPlot();renderSample();};
+    const refresh = ()=>{refreshMetric();renderSample();};
     document.getElementById('langSelect').addEventListener('change',refresh);
     refresh();
   });
-  fetch(API+'/api/clan-wars/leaderboard').then(async response=>{
-    if (!response.ok) return;
-    const data = await response.json();
-    if (Array.isArray(data.teams)) animateStat('globalClans',data.teams.length);
-  }).catch(()=>set('globalClans','—'));
+  async function loadClanCount() {
+    let data;
+    try {
+      const response = await fetch(API+'/api/clan-wars/leaderboard');
+      if (!response.ok) return;
+      data = await response.json();
+    } catch { return; }
+    if (!Array.isArray(data?.teams) || !data.teams.length) return;
+    document.getElementById('globalClans').removeAttribute('data-i18n');
+    animateStat('globalClans',data.teams.length);
+  }
+  loadClanCount();
 }

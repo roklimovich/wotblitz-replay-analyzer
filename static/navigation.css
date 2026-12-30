@@ -188,6 +188,6 @@ html:not([lang=en]) .nav-tab{padding-inline:13px}
 }
 
 @media(max-width:430px){
-  .topnav:has(#auth) .wordmark{font-size:0;gap:0}
-  .topnav #auth{max-width:48vw}
+  .topnav:has(#auth) .wordmark{font-size:12px;gap:5px}
+  .topnav #auth{max-width:min(42vw,100vw - 208px)}
 }

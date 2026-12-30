@@ -590,7 +590,7 @@ body.analyze-mode .mode-btn.active{color:var(--or2)}
 
 <!-- TOP NAV -->
 <nav class="topnav" aria-label="Main">
-  <a class="wordmark" href="/"><img src="/static/favicon.svg" width="32" height="32" alt="">PERFORMANCE STATS</a>
+  <a class="wordmark" href="/"><img src="/static/favicon.svg" width="32" height="32" alt="">BlitzScrim</a>
   <div class="nav-tabs">
     <a class="nav-tab" id="navHome" href="/" data-i18n="nav.home">Home</a>
     <a class="nav-tab" id="navAnalyze" href="/analyze" data-i18n="nav.analyze">Analyze</a>
@@ -630,8 +630,8 @@ body.analyze-mode .mode-btn.active{color:var(--or2)}
       <h1>BlitzScrim<span>.</span></h1>
       <p data-i18n="home.pitch">Analyze your battles. Improve your team.</p>
       <div class="intro-actions">
-        <a href="/analyze" class="btn btn-or" data-i18n="hero.open">Open analyzer</a>
-        <a href="/clan-wars/training" class="btn btn-ghost" data-i18n="home.find">Find training</a>
+        <a href="/analyze" class="btn btn-or" data-i18n="hero.open">Analyze replays</a>
+        <a href="/clan-wars/training" class="btn btn-ghost" >Clan Wars</a>
       </div>
     </div>
     <div class="scrim-plot">
@@ -648,13 +648,14 @@ body.analyze-mode .mode-btn.active{color:var(--or2)}
         <span id="plotRound"></span>
       </div>
       <div id="plotGraph"></div>
+      <p id="plotHint" aria-live="polite"></p>
     </div>
   </section>
   <dl class="public-totals">
     <div><dt data-i18n="stats.replaysAnalyzed">Replays analyzed</dt><dd id="globalReplays">—</dd></div>
     <div><dt data-i18n="stats.playersAnalyzed">Players analyzed</dt><dd id="globalPlayers">—</dd></div>
     <div><dt data-i18n="stats.sessions">Sessions</dt><dd id="globalSessions">—</dd></div>
-    <div><dt data-i18n="home.clans">Ranked clans</dt><dd id="globalClans">—</dd></div>
+    <div><dt data-i18n="home.clans">Ranked clans</dt><dd id="globalClans" data-i18n="home.noData">No data yet</dd></div>
   </dl>
   <div class="destinations">
     <a href="/analyze">
@@ -795,7 +796,7 @@ body.analyze-mode .mode-btn.active{color:var(--or2)}
         </div>
         <div class="shared-error" role="alert" hidden>
           <strong data-i18n="share.expired">Shared link expired or unavailable</strong>
-          <a class="btn btn-or" href="/analyze" data-i18n="hero.open">Open analyzer</a>
+          <a class="btn btn-or" href="/analyze" data-i18n="hero.open">Analyze replays</a>
         </div>
         <div class="new-analyze-card">
           <div class="new-analyze-copy">
@@ -982,7 +983,9 @@ const I18N = {
     'bpr.mid':'Mid',
     'bpr.low':'Low',
     'home.pitch':'Analyze your battles. Improve your team.',
-    'home.find':'Find training',
+    'home.noData':'No data yet',
+    'home.bprHint':'BPR rates overall performance. Higher scores mean a stronger contribution.',
+    'home.adrHint':'ADR shows the average damage dealt per battle.',
     'home.example':'Sample session',
     'home.clans':'Ranked clans',
     'home.analyzer':'Replay Analyzer',
@@ -1020,7 +1023,7 @@ const I18N = {
     'bpr.help':'BPR 2.0 is a replay performance score combining damage impact, accuracy, support actions and game mode contribution. It is designed for comparison inside the analyzed session.',
     'hero.eyebrow':'BPR 2.0 · Replay Analysis',
     'nav.signIn':'Sign in', 'nav.myTeam':'My team',
-    'hero.open':'Open analyzer',
+    'hero.open':'Analyze replays',
     'stats.replaysAnalyzed':'Replays analyzed',
     'stats.playersAnalyzed':'Players analyzed',
     'stats.sessions':'Sessions',
@@ -1193,7 +1196,9 @@ const I18N = {
     'bpr.mid':'Moyen',
     'bpr.low':'Faible',
     'home.pitch':'Analyse tes batailles. Fais progresser ton équipe.',
-    'home.find':'Trouver un adversaire',
+    'home.noData':'Pas encore de données',
+    'home.bprHint':'Le BPR évalue la performance globale. Plus il est élevé, plus la contribution est forte.',
+    'home.adrHint':'L’ADR indique les dégâts moyens infligés par bataille.',
     'home.example':'Session fictive',
     'home.clans':'Clans classés',
     'home.analyzer':'Analyse de replays',
@@ -1231,7 +1236,7 @@ const I18N = {
     'bpr.help':'Le BPR 2.0 est un score de performance qui combine impact en dégâts, précision, actions de support et contribution au mode de jeu. Il sert à comparer les joueurs dans la session analysée.',
     'hero.eyebrow':'BPR 2.0 · Analyse de replays',
     'nav.signIn':'Connexion', 'nav.myTeam':'Mon équipe',
-    'hero.open':'Ouvrir l’analyseur',
+    'hero.open':'Analyser les replays',
     'stats.replaysAnalyzed':'Replays analysés',
     'stats.playersAnalyzed':'Joueurs analysés',
     'stats.sessions':'Sessions',
@@ -1404,7 +1409,9 @@ const I18N = {
     'bpr.mid':'Средний',
     'bpr.low':'Низкий',
     'home.pitch':'Разбирайте бои и улучшайте командную игру.',
-    'home.find':'Найти соперника',
+    'home.noData':'Пока нет данных',
+    'home.bprHint':'BPR — общая оценка эффективности. Чем выше рейтинг, тем больше вклад в бой.',
+    'home.adrHint':'ADR — средний урон, нанесённый за бой.',
     'home.example':'Пример сессии',
     'home.clans':'Кланов в рейтинге',
     'home.analyzer':'Анализ реплеев',
@@ -1442,7 +1449,7 @@ const I18N = {
     'bpr.help':'BPR 2.0 — это рейтинг эффективности в реплее, который учитывает урон, точность, поддержку и вклад в режим боя. Он предназначен для сравнения игроков внутри анализируемой сессии.',
     'hero.eyebrow':'BPR 2.0 · Анализ реплеев',
     'nav.signIn':'Войти', 'nav.myTeam':'Моя команда',
-    'hero.open':'Открыть анализатор',
+    'hero.open':'Анализировать реплеи',
     'stats.replaysAnalyzed':'Реплеев проанализировано',
     'stats.playersAnalyzed':'Игроков проанализировано',
     'stats.sessions':'Сессии',
