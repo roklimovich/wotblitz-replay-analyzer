@@ -22,7 +22,7 @@ function tr(key) {
     const nav = {
       Home:['Accueil','Главная'], Analyze:['Analyse','Анализ'],
       Privacy:['Confidentialité','Конфиденциальность'],
-      'Open analyzer':['Ouvrir l’analyseur','Открыть анализатор'],
+      'Analyze replays':['Analyser les replays','Анализировать реплеи'],
       Language:['Langue','Язык'], Main:['Principal','Главное меню']
     };
     picker.setAttribute('aria-label',nav.Language[languageIndex]);

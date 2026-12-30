@@ -2,7 +2,7 @@ const cwTranslations = {
   "Home": ["Accueil", "Главная"],
   "Analyze": ["Analyse", "Анализ"],
   "Privacy": ["Confidentialité", "Конфиденциальность"],
-  "Open analyzer": ["Ouvrir l’analyseur", "Открыть анализатор"],
+  "Analyze replays": ["Analyser les replays", "Анализировать реплеи"],
   "Language": ["Langue", "Язык"],
   "Main": ["Principal", "Главное меню"],
   "Sign in": ["Connexion", "Войти"],
