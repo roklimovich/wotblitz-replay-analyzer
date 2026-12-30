@@ -516,7 +516,8 @@ body.analyze-mode .upload-grid>div:first-child{min-width:0}
 body.analyze-mode .mode-btn.active{background:var(--sf3);border-color:var(--br2)}
 body.analyze-mode .mode-btn.active{color:var(--or2)}
 .settings-row{min-width:0}
-.btn.nav-action{font-size:13px}
+.report-actions .nav-action{height:38px;padding:0 12px;font-size:12px;line-height:16px;gap:7px;white-space:nowrap}
+.report-actions .nav-action svg{display:block;flex:none;width:14px;height:14px}
 .drop-main,.drop-zone,.session-meta,.toast,.ov-tank,.player-bar-k{overflow-wrap:anywhere}
 .drop-zone:focus-within{border-color:var(--or)}
 .player-panel{max-height:100%;overflow:auto}
@@ -537,7 +538,7 @@ body.analyze-mode .mode-btn.active{color:var(--or2)}
   .site-footer{flex-wrap:wrap}
 }
 @media(max-width:760px){
-  body.has-session.analyze-mode .nav-action{min-width:0;padding:7px!important}
+  body.has-session.analyze-mode .nav-action{min-width:max-content;padding:0 7px}
   body.analyze-mode .sidebar{scrollbar-width:thin}
   .sb-item,.btn,.nav-tab,.modal-close,.lang-select,.share-expiry,.dd-row,.link-btn{min-height:44px}
   input.search-inp,input[type=text]{font-size:16px}
@@ -610,11 +611,11 @@ body.analyze-mode .mode-btn.active{color:var(--or2)}
         <option value="259200">3d</option>
         <option value="604800">7d</option>
       </select>
-      <button class="btn btn-ghost nav-action" id="btnSharePanel" disabled onclick="createShareLink()" title="Share 24h link" style="font-size:12px;padding:7px 12px">
+      <button class="btn btn-ghost nav-action" id="btnSharePanel" disabled onclick="createShareLink()" title="Share 24h link">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>
         <span data-i18n="actions.share">Share</span>
       </button>
-      <button class="btn btn-or nav-action" id="btnExportPanel" disabled onclick="exportXlsx()" title="Export Excel" style="font-size:12px;padding:7px 12px">
+      <button class="btn btn-or nav-action" id="btnExportPanel" disabled onclick="exportXlsx()" title="Export Excel">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7"/><path d="M21 3l-9 9"/><path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/></svg>
         <span data-i18n="actions.export">Export</span>
       </button>
@@ -1617,10 +1618,6 @@ const COLS = [
   {k:'BPR',       h:'BPR 2.0',  vis:true,  fmt:'bpr'},
   {k:'battles',   h:'Battles',   vis:true,  fmt:'n'},
   {k:'main_tank', h:'Main Tank', vis:true,  fmt:'tank'},
-  {k:'HT',        h:'HT',        vis:true,  fmt:'ht'},
-  {k:'MT',        h:'MT',        vis:true,  fmt:'mt'},
-  {k:'LT',        h:'LT',        vis:true,  fmt:'lt'},
-  {k:'TD',        h:'TD',        vis:true,  fmt:'td'},
   {k:'ADR',       h:'ADR',       vis:true,  fmt:'n'},
   {k:'KPR',       h:'KPR',       vis:true,  fmt:'n'},
   {k:'frags',     h:'Frags',     vis:true,  fmt:'n'},
@@ -1633,11 +1630,15 @@ const COLS = [
   {k:'AIM',       h:'AIM',       vis:true,  fmt:'n'},
   {k:'Support',   h:'Support',   vis:true,  fmt:'n'},
   {k:'Supremacy', h:'Supremacy', vis:true,  fmt:'n'},
+  {k:'shots',     h:'Shots',     vis:true,  fmt:'n'},
+  {k:'hits',      h:'Hits',      vis:true,  fmt:'n'},
+  {k:'pens',      h:'Pens',      vis:true,  fmt:'n'},
+  {k:'HT',        h:'HT',        vis:false, fmt:'ht'},
+  {k:'MT',        h:'MT',        vis:false, fmt:'mt'},
+  {k:'LT',        h:'LT',        vis:false, fmt:'lt'},
+  {k:'TD',        h:'TD',        vis:false, fmt:'td'},
   {k:'iPoints',   h:'iPoints',   vis:false, fmt:'n'},
   {k:'sPoints',   h:'sPoints',   vis:false, fmt:'n'},
-  {k:'shots',     h:'Shots',     vis:false, fmt:'n'},
-  {k:'hits',      h:'Hits',      vis:false, fmt:'n'},
-  {k:'pens',      h:'Pens',      vis:false, fmt:'n'},
   {k:'account_id',h:'Account ID',vis:false, fmt:'m'},
 ];
 
